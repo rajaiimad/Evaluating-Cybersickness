@@ -285,6 +285,15 @@ def si_tables():
                            ("new profiles", "Position-free detectors, unmerged sessions in new profiles", "profiles")):
         rows += [[lab, r.model, f3(r.mcc), f3(r.clock), s3(r.d) + " " + ci(r.lo, r.hi), f"{r.p_w:.3f}", f"{int(r.two_class)} {unit}"]
                  for r in OCT[OCT.subset == sub].itertuples()]
+    POSR = pd.read_csv(TAB / "T_rev_position.csv")
+    for r in POSR.itertuples():
+        mod, ref = r.contrast.split(" minus ")
+        if r.family == "vs clock":
+            rows.append(["Position references (LOGO)", mod.replace("Time+position", "Time and position"), f3(r.mcc), f3(r.ref),
+                         s3(r.d) + " " + ci(r.lo, r.hi), f"{r.p_w:.3f}", f"{int(r.n)} groups"])
+        else:
+            rows.append(["Full detector minus time and position reference", mod.replace("Full ", ""), f3(r.mcc), f3(r.ref),
+                         s3(r.d) + " " + ci(r.lo, r.hi), f"{r.p_w:.3f}", f"{int(r.n)} groups"])
     tvt = TV[TV.variant == "tau"].set_index("model"); tvw = TV[TV.variant == "w and tau"].set_index("model")
     l2 = L2.iloc[0]
     _add("TABLE S22", "Label threshold check, label persistence rules, merged grouping, smoothing window chosen on validation groups, seeds, per recording scoring, threshold chosen on validation groups and a spline clock: MCC",
@@ -319,6 +328,13 @@ def si_tables():
          "that are not in the merged file, scored by models fitted once on all 35 merged recordings and grouped by descriptor "
          "profile; reference: the clock fitted on the merged recordings; new profiles: the sessions whose descriptor profile does "
          "not occur in the merged file. Paired t interval and Wilcoxon test over the two class units, unadjusted. "
+         "Position references: RF and GB (RF+GB the mean of their probabilities) fitted on the 21 position features alone or on "
+         "elapsed time and these 21 features, under LOGO with the hyperparameters, scaling and rule of the primary analysis "
+         "(added after the primary analysis); reference: the clock of the primary analysis. Full detector minus time and "
+         "position reference: the 76 feature detectors refitted in the same environment (Table S12) minus the time and "
+         "position reference of the same learner. Paired t interval and Wilcoxon test over the 16 groups, unadjusted; "
+         f"smallest p adjusted over the six references {POSR[POSR.family == 'vs clock'].p_w_bh.min():.3f} and over the three "
+         f"contrasts {POSR[POSR.family != 'vs clock'].p_w_bh.min():.3f}. "
          "Spline clock as reference: a class balanced logistic regression on a cubic spline basis of elapsed time (five knots set "
          "before fitting, linear extrapolation), fitted under LOGO with the scaling and rule of the primary analysis and "
          f"added after the primary analysis (fold mean MCC {f3(SPL.loc['Clock', 'ref_mcc'])}, alarm rate {f3(SPL.ref_alarm.iloc[0])} averaged over the 16 folds); "
@@ -452,6 +468,8 @@ def si_tables():
         [(f"{r.model}, {r.subset}, fold MCC", r.lo, r.hi) for r in OCT_.itertuples()]
         + [(f"{r.model}, {r.subset}, time matched AUC", r.dtm_lo, r.dtm_hi) for r in OCT_[OCT_.subset != "december position-free (LOGO)"].itertuples()],
         "replication on other recording days")
+    POS_ = pd.read_csv(TAB / "T_rev_position.csv")
+    fam("Position references (Table S22)", [(r.contrast, r.lo, r.hi) for r in POS_.itertuples()], "sensitivity")
     HZ = pd.read_csv(TAB / "T_rev_hazard.csv").dropna(subset=["lo"])
     fam("Hazard of the first report (Section V-E of the main text)", [(r.model, r.lo, r.hi) for r in HZ.itertuples()], "sensitivity")
     PSC = pd.read_csv(TAB / "T_rev_proper_scores.csv")
@@ -474,6 +492,11 @@ def si_tables():
     inv.append(["Fold MCC randomization test with a fixed budget of 200 replicates per detector (added after the primary "
                 "analysis)", "5", str(len(fsig)), ", ".join(fsig) or "none",
                 "exploratory, BH over the five detectors; association of telemetry with labels, not an advantage over the clock"])
+    EX = pd.read_csv(TAB / "T_audit_perm_exact40.csv").set_index("learner"); esig = list(EX.index[EX.GR_p < 0.05])
+    inv.append(["Exact permutation null of the fold MCC test (long recordings permuted within game × region of interest, "
+                "short recordings fixed; 40 replicates; added after the primary analysis)", str(len(EX)), str(len(esig)),
+                ", ".join(esig) + f" (p ≤ {EX.loc[esig, 'GR_p'].max():.3f})" if esig else "none",
+                "sensitivity check of the null model"])
     part = [f"{m} {pt}" for m in SUP for pt in ("between", "within") if PS_.loc[m, f"p_perm_{pt}"] < 0.05]
     inv.append(["Parts of the randomization test (Table S15)", "10", str(len(part)),
                 ("unadjusted p < 0.05: " + ", ".join(part)) if part else "none", "descriptive, unadjusted"])

@@ -74,6 +74,7 @@ NS = dict(np=np, pd=pd, DET=DET, f2=f2, f3=f3, sg=sg, pct1=pct1, PW=T("T_rev_pow
 if NS["CTL"] is not None:
     NS["ctl"] = lambda l, k, d: NS["CTL"][(NS["CTL"].learner == l) & (NS["CTL"].kind == k) & ((NS["CTL"].delta - d).abs() < 1e-9)].iloc[0]
 NS["pc0"] = lambda x: f"{100 * x:.0f}%"
+NS["POSR"] = T("T_rev_position", "contrast"); NS["PSC"] = T("T_rev_proper_scores", None)
 NS["PN"] = T("T_rev_perm_null", "learner")
 NS["oc"] = lambda sub: NS["OCT"][NS["OCT"].subset == sub].set_index("model")
 NS["lv"] = lambda k, st: NS["LV"][(NS["LV"].kind == k) & (NS["LV"].statistic == st) & (NS["LV"].alpha == 0.05)].iloc[0]
@@ -86,7 +87,7 @@ NS.update(PS=T("T_rev_perm_strat", "learner"), ON=T("T_rev_onset"), OP=T("T_rev_
           JSE=T("T_rev_influence_se"), TG=T("T_rev_tau_grid", None), RC=T("T_rev_recording"), TV=T("T_rev_tau_val", None),
           SVT=T("T_severity"), TR=["RF", "GB", "RF+GB"], LOR=T("T_loro"),
           RAW=T("T_rev_raw_unused_facts", "name").value, SPL=T("T_rev_spline_clock"), CF=T("T_rev_controls_full", None), PSC=T("T_rev_proper_scores", None), OCT=T("T_rev_october", None), OF=T("T_rev_october_facts", "name").value, HZ=T("T_rev_hazard"), LV=T("T_rev_perm_level", None),
-          FX=T("T_audit_perm_mcc_fixed200", "learner"))
+          FX=T("T_audit_perm_mcc_fixed200", "learner"), EX=T("T_audit_perm_exact40", "learner"))
 ok_n, bad = 0, []
 ROWS = list(csv.DictReader(open(REFERENCE / "paper_numbers_revision.csv", encoding="utf-8")))
 if FILL:                                    # write the printed form of every expression (run once after a rebuild)
@@ -128,7 +129,8 @@ for bad_s in ["prespecified", "Severity Aware", "scikit learn", "github.com/raja
               "timed onset within a recording better", "66 telemetry trajectories", "S@", "Appendix",
               "permutation test", "permutation null", "permutation p", "matched exposure", "main text Table S",
               "(main text, Note", "statistic of the main text", "reported in the main text"]:
-    report(bad_s not in TEXT, f"no '{bad_s}'")
+    # "exact permutation null" names the exact sensitivity null of the fold MCC test (audit/perm_mcc), not the donor test
+    report(bad_s not in TEXT.replace("xact permutation null", "xact permutation"), f"no '{bad_s}'")
 report(not re.search(r"(?<![\d.])8\.6%", TEXT), "no '8.6%' (the withdrawn conditional figure)")
 # pointers of the Supporting Information into the main text: sections that exist, main tables I to V, figures 1 to 4
 SIT = "\n".join(SI); LAST = {"III": "F", "IV": "C", "V": "E", "VI": "C"}
@@ -178,7 +180,7 @@ for bad_s in ["validated rule", "validated threshold", "Validated threshold", "v
     report(bad_s not in TEXT, f"no '{bad_s}'")
 # participant independence is never claimed, only denied
 pi = [TEXT[max(0, m.start() - 60):m.end()] for m in re.finditer(r"participant[- ]independen", TEXT, re.I)
-      if not re.search(r"(?:\bnot|rather than)(?:\s+[A-Za-z]+){0,3}\s+$", TEXT[max(0, m.start() - 60):m.start()])]   # negation governs the phrase
+      if not re.search(r"(?:\bnot|\bcannot|rather than)(?:\s+[A-Za-z]+){0,3}\s+$", TEXT[max(0, m.start() - 60):m.start()])]   # negation governs the phrase
 report(not pi, "participant independence appears only as a negated claim" + ("" if not pi else ": " + "; ".join(pi)))
 
 # 5. response letter claims
