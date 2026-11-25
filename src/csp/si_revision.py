@@ -101,7 +101,7 @@ def si_tables():
     for (bs, mn), g in B.groupby(["bin_s", "min_n"]):
         g = g.set_index("model"); rows.append([f"{bs} s bins, at least {mn}" + (" (primary)" if (bs, mn) == (30, 20) else "")]
                                               + [s3(g.loc[m, "d_full"]) for m in SUP])
-    for des, lab in (("loro", "LORO"), ("merged", "Merged grouping")):
+    for des, lab in (("merged", "Merged grouping"),):          # LORO: Table S28 (person-level run, revision 2)
         u = U[U.design == des].set_index("model")
         rows.append([f"{lab}, pooled"] + [s3(u.loc[m, "d_pooled"]) for m in SUP])
         rows.append([f"{lab}, within unit"] + [s3(u.loc[m, "d_within"]) for m in SUP])
@@ -109,10 +109,10 @@ def si_tables():
     _add("TABLE S11", "Time matched AUC minus elapsed time with other bins and other held out units",
                    ["Setting"] + SUP, rows,
                    "Rows 1 to 9: LPGO scoring under LOGO with bins of 15, 30 or 60 s and a minimum of 10, 20 or 40 positive "
-                   "and negative windows per bin. LORO and merged grouping: no pair models exist, so the pooled measure (every "
-                   "window keeps its held out score, biased downward for time only models, main text Section V-E) and the "
-                   f"within unit part are shown; under LORO only {100 * lo_share:.1f}% of the pairs fall within one recording. "
-                   "Intervals are in outputs/tables/T_rev_tm_units.csv of the code release.")
+                   "and negative windows per bin, descriptor-group design (LOGO). Merged grouping: no pair models exist, so the "
+                   "pooled measure (every window keeps its held out score, biased downward for time only models, main text "
+                   "Section V-D) and the within unit part are shown. Leave-one-recording-out: Table S28 (LPRO and pooled scoring "
+                   "of the person-level run). Intervals are in outputs/tables/T_rev_tm_units.csv of the code release.")
 
     # S12 scenario information
     RF_ = pd.read_csv(TAB / "T_rev_refit_vs_shipped.csv")
@@ -189,7 +189,7 @@ def si_tables():
                      (f3(thr(m, "trait")) + " / " + f3(thr(m, "state_ar"))) if m in ("RF", "GB") else ""])
     _add("TABLE S15", "Randomization tests and null thresholds for the time matched advantage of the real detectors: LPGO time matched AUC minus "
                    "elapsed time against refitted randomization nulls and one feature null thresholds",
-         ["Detector", "Observed, primary fits [bootstrap CI]", "Observed, refit", "Replicates", "Null mean", "Null 97.5%",
+         ["Detector", "Observed, LOGO fits [bootstrap CI]", "Observed, refit", "Replicates", "Null mean", "Null 97.5%",
           "p [Monte Carlo 95% CI]", "Adjusted p (BH)", "Between-group p", "Within-group p", "p, all features reassigned",
           "One feature thresholds (trait / state)"], rows,
          "Exploratory test (within game randomization): in each replicate the 65 feature trajectories that are neither elapsed "
@@ -321,7 +321,8 @@ def si_tables():
          "clock get their own chosen rule; reference: the clock with its own chosen rule (pooled alarm rate "
          f"{tvt.loc['Clock', 'alarm']:.3f} and {tvw.loc['Clock', 'alarm']:.3f}; its chosen threshold is 0.3 in the median fold). Paired t interval and Wilcoxon "
          f"test over the 16 folds; smallest p adjusted over the five detectors {tvt.p_w_bh.min():.3f} and {tvw.p_w_bh.min():.3f}. Both analyses were "
-         "added after the primary analysis from saved predictions; no model was refitted, and the primary rule is unchanged. "
+         "added after the primary analysis from saved predictions: the validation groups are scored by the 18 group models saved for the "
+         "window selection analysis and the held out group by the primary LOGO predictions, so no new model was fitted; the primary rule is unchanged. "
          "Position-free detectors: the 76 primary features minus the 21 computed from player position (55 features), "
          "with the learners, hyperparameters and rule of the primary analysis, added after the primary analysis. Merged file: LOGO; "
          "reference: the clock of the primary analysis. Unmerged sessions: the 25 raw-archive sessions with at least 250 windows "
@@ -369,6 +370,16 @@ def si_tables():
              f"{int(r.null_below_k)} of {int(r.reps)} ({100 * r.null_below:.1f}%)", s3(r.observed_dmcc),
              s3(FX.loc[m, "null_mean"]), f"{FX.loc[m, 'p']:.3f}"] for m, r in PS_.loc[SUP].iterrows()]
     assert all(abs(FX.loc[m, "observed"] - PS_.loc[m, "observed_dmcc"]) < 1e-12 and int(FX.loc[m, "B"]) == 200 for m in SUP)
+    from csp.inference import bh
+    EX4 = pd.read_csv(TAB / "T_audit_perm_exact40.csv").set_index("learner"); L4 = list(EX4.index)
+    assert L4 == ["RF", "GB", "RF+GB", "LR"] and (EX4.GR_p - (1 + EX4.GR_k) / 41).abs().max() < 1e-12
+    EXNOTE = ("Constrained-permutation sensitivity check of fold MCC (40 replicates; the long recordings permuted within "
+              "game × region of interest, the seven shorter recordings keep their own telemetry; the MLP was not tested): "
+              "observed ΔMCC " + ", ".join(f"{m} {s3(EX4.loc[m, 'observed'])}" for m in L4) + "; null mean "
+              + ", ".join(f"{s3(EX4.loc[m, 'GR_mean'])}" for m in L4) + "; k = "
+              + ", ".join(f"{int(EX4.loc[m, 'GR_k'])}" for m in L4) + "; p = (1 + k)/41 = "
+              + ", ".join(f"{EX4.loc[m, 'GR_p']:.3f}" for m in L4) + " (Benjamini–Hochberg over the four detectors "
+              + ", ".join(f"{v:.3f}" for v in bh(EX4.GR_p.values)) + ").")
     _add("TABLE S24", "Null replicates of the within game randomization test: critical values, coverage of the group bootstrap and fold MCC",
          ["Detector", "Replicates for time matched AUC", "Null 95%", "Null 97.5%", "Observed, refit", "Bootstrap CI above zero",
           "Bootstrap CI below zero", "Observed ΔMCC", "Null mean ΔMCC (200 replicates)", "p, fold MCC (200 replicates)"], rows,
@@ -383,7 +394,7 @@ def si_tables():
          "null replicates that reach the observed value and ties counted as reaching it (k = "
          + ", ".join(f"{int(FX.loc[m, 'exceed'])} for {m}" for m in SUP) + "). With the replicates of the stopping rule "
          "the values were " + ", ".join(f"{m} {PS_.loc[m, 'p_perm_mcc']:.3f}" for m in SUP) + ". The fold MCC p is a "
-         "check that the telemetry is related to the labels, not a test of an advantage over the clock.",
+         "check that the telemetry is related to the labels, not a test of an advantage over the clock. " + EXNOTE,
          widths=[800, 900, 800, 800, 900, 1500, 1500, 900, 900, 800])
 
     # S25 time only negative controls, pooled against LPGO scoring (step 25)
@@ -442,7 +453,7 @@ def si_tables():
         ex = [lab for lab, lo, hi in items if lo > 0 or hi < 0]
         inv.append([name, str(len(items)), str(len(ex)), "; ".join(ex) if ex else "none", role])
     fam("Detector minus clock, fold MCC (Table S8)", [(m, PW.loc[m, "ci_lo"], PW.loc[m, "ci_hi"]) for m in SUP],
-        "interval of the primary comparison")
+        "interval of the former primary comparison (descriptor-group design)")
     fam("Parts of Atime (Table S10)", [(f"{m}, {pt}", PA.loc[m, f"d_{pt}_lo"], PA.loc[m, f"d_{pt}_hi"]) for m in PA.index
                                      for pt in ("full", "within", "between")], "descriptive")
     fam("Learner matched contrasts (Table S10)", [(r.contrast, r.d_full_lo, r.d_full_hi) for r in LM.itertuples()], "exploratory")
@@ -471,9 +482,9 @@ def si_tables():
     POS_ = pd.read_csv(TAB / "T_rev_position.csv")
     fam("Position references (Table S22)", [(r.contrast, r.lo, r.hi) for r in POS_.itertuples()], "sensitivity")
     HZ = pd.read_csv(TAB / "T_rev_hazard.csv").dropna(subset=["lo"])
-    fam("Hazard of the first report (Section V-E of the main text)", [(r.model, r.lo, r.hi) for r in HZ.itertuples()], "sensitivity")
+    fam("Hazard of the first report (Section V-C of the main text)", [(r.model, r.lo, r.hi) for r in HZ.itertuples()], "sensitivity")
     PSC = pd.read_csv(TAB / "T_rev_proper_scores.csv")
-    fam("Proper scores against the clock (Section V-C of the main text)",
+    fam("Proper scores against the clock (Section V-E of the main text)",
         [(f"{r.model} {'Brier score' if r.score == 'brier' else 'log loss'}", r.lo, r.hi) for r in PSC.itertuples()],
         "sensitivity")
     inv.append(["Influence of single groups (Table S23)", str(len(SUP) * len(one)), "not applicable", "no interval or test", "descriptive"])
@@ -493,9 +504,9 @@ def si_tables():
                 "analysis)", "5", str(len(fsig)), ", ".join(fsig) or "none",
                 "exploratory, BH over the five detectors; association of telemetry with labels, not an advantage over the clock"])
     EX = pd.read_csv(TAB / "T_audit_perm_exact40.csv").set_index("learner"); esig = list(EX.index[EX.GR_p < 0.05])
-    inv.append(["Exact permutation null of the fold MCC test (long recordings permuted within game × region of interest, "
-                "short recordings fixed; 40 replicates; added after the primary analysis)", str(len(EX)), str(len(esig)),
-                ", ".join(esig) + f" (p ≤ {EX.loc[esig, 'GR_p'].max():.3f})" if esig else "none",
+    inv.append(["40-replicate constrained-permutation sensitivity check of fold MCC (long recordings permuted within game × "
+                "region of interest, short recordings fixed; MLP not tested; added after the primary analysis)", str(len(EX)), str(len(esig)),
+                ", ".join(esig) + f" (p = {EX.loc[esig, 'GR_p'].max():.3f} each)" if esig else "none",
                 "sensitivity check of the null model"])
     part = [f"{m} {pt}" for m in SUP for pt in ("between", "within") if PS_.loc[m, f"p_perm_{pt}"] < 0.05]
     inv.append(["Parts of the randomization test (Table S15)", "10", str(len(part)),

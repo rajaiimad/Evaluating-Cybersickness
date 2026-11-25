@@ -13,7 +13,11 @@ log-likelihood per window at risk; models are compared with the baseline by the 
 (t interval, Wilcoxon test). A positive difference means that the model predicts the timing of first reports better
 than elapsed time does.
 
-Output: outputs/tables/T_rev_hazard.csv"""
+With UNIT=rec (revision 2) the held-out unit is the recording (35 folds, LORO; one recording per person, strongly
+supported) and the comparison runs over the 35 recordings, with Benjamini-Hochberg over the two telemetry models.
+
+Output: outputs/tables/T_rev_hazard.csv (groups) or T_rec_hazard.csv (UNIT=rec)"""
+import os
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import SplineTransformer, RobustScaler
@@ -26,7 +30,8 @@ from csp.inference import *       # noqa: F401,F403
 X = design.X[design.PRIMARY]; y = design.y; pid = design.pid; sess = design.sess; t = design.X.elapsed_in_session.values
 first = pd.Series(y).groupby(sess).transform(lambda s: s.cummax().shift(fill_value=0)).values   # 1 after the first positive
 risk = first == 0
-Xr, yr, gr = X[risk].reset_index(drop=True), y[risk], pid[risk]
+REC = os.environ.get("UNIT", "group") == "rec"
+Xr, yr, gr = X[risk].reset_index(drop=True), y[risk], (sess if REC else pid)[risk]
 TCOL = list(X.columns).index("elapsed_in_session")
 spline = lambda: SplineTransformer(n_knots=5, degree=3, extrapolation="linear")
 MODELS = {
@@ -49,4 +54,5 @@ if __name__ == "__main__":
         rows.append(dict(model=m, groups=len(dl), windows_at_risk=int(risk.sum()), events=int(yr.sum()), loglik=F[m].mean(),
                          d=dl.mean(), lo=dl.mean() - h, hi=dl.mean() + h, better=int((dl > 1e-12).sum()),
                          p_w=sps.wilcoxon(dl).pvalue if (dl.abs() > 1e-12).any() else np.nan))
-    T = pd.DataFrame(rows); T.to_csv(TABLES / "T_rev_hazard.csv", index=False); print(T.round(4).to_string())
+    T = pd.DataFrame(rows); k = T.p_w.notna(); T.loc[k, "p_bh"] = bh(T.loc[k, "p_w"].values)
+    T.to_csv(TABLES / ("T_rec_hazard.csv" if REC else "T_rev_hazard.csv"), index=False); print(T.round(4).to_string())

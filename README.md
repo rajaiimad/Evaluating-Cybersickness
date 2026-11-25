@@ -1,10 +1,20 @@
-# Evaluating Cybersickness Detectors Against an Elapsed Time Baseline: code and results
+# A Timer Is the Baseline to Beat: code and results
 
 Code, data, saved predictions and result tables for
 
-**"Evaluating Cybersickness Detectors Against an Elapsed Time Baseline: A Group Disjoint Protocol With Positive and
-Negative Controls"** (R. Darabee, M. Muniandy, W. K. Cheng, E. H. Sumiea, O. Shindi), revised manuscript (R1) and its
-Supporting Information. The manuscript is under review; the two documents are not part of this repository.
+**"A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based Cybersickness Detectors Against Elapsed
+Time"** (R. Darabee, M. Muniandy, W. K. Cheng, E. H. Sumiea, O. Shindi) and its Supporting Information.
+
+**Status.** Manuscript in preparation for submission (revision 2, manuscript version v25). The manuscript and the
+Supporting Information are not part of this repository. Earlier titles of the same work: "Evaluating Cybersickness
+Detectors Against an Elapsed Time Baseline: A Group Disjoint Protocol With Positive and Negative Controls" and "Elapsed
+Time as a Baseline for Telemetry-Based Cybersickness Detection: A Group-Disjoint Evaluation on a Public Gameplay
+Dataset".
+
+**What changed in revision 2.** The held-out unit of the primary analysis is the recording, treated as the participant
+(leave-one-recording-out; one recording per person is strongly supported by the dataset creators' records, not
+proven). The descriptor-group design (leave-one-reconstructed-group-out) of earlier versions is kept as a sensitivity
+analysis. Steps 74 to 81 implement the person-level analyses; see section 5.
 
 This repository holds the analysis code as it stood when the final manuscript was built, with the saved predictions
 and every result table. What was verified, and how, is in `REPRODUCIBILITY_AUDIT.md`; read it before relying on any
@@ -22,14 +32,15 @@ Evaluating-Cybersickness/
 ├── README.md                    this file
 ├── REPRODUCIBILITY_AUDIT.md     checks performed, discrepancies, corrections, limitations
 ├── run_all.py                   runs the pipeline in order (fast path or --full)
-├── requirements.txt             environment of the primary model fits (Python 3.11)
-├── requirements-revision.txt    environment of the analyses added in revision (Python 3.13)
+├── requirements.txt             environment of the descriptor-group (LOGO) fits of the initial plan (Python 3.11)
+├── requirements-revision.txt    environment of the analyses added in revision and of every person-level analysis (Python 3.13)
 ├── environment.yml              conda version of requirements.txt
 ├── data/raw/                    the public dataset, unchanged, with its licence and checksums
 ├── src/csp/                     library: data and units, features, designs, detectors, metrics, statistics
 ├── pipeline/                    numbered steps; each file states its inputs, method and outputs in its docstring
 ├── outputs/
-│   ├── predictions/             window level held out probabilities of every model fit (primary run)
+│   ├── predictions/             window level held out probabilities of every model fit (LOGO run: top level files;
+│   │                            person-level run: P_rec_*.csv, lpro/ (559 pair files), lpro_tp/)
 │   │   ├── lpgo/                one file per pair of held out groups (216)
 │   │   └── rev/                 fits added in revision (scenario, dose and label threshold analyses)
 │   ├── tables/                  every result table (CSV), including one row per replicate of the controls and the
@@ -57,11 +68,14 @@ pip install -r requirements.txt        # or: pip install -r requirements-revisio
 
 ### Two environments
 
-The results were produced in two software environments, and this cannot be undone after the fact:
+The results were produced in two software environments, and this cannot be undone after the fact. The person-level
+primary analysis of the current manuscript (steps 74 to 81) ran entirely in the revision environment, so every number
+of its main comparison comes from one environment; the descriptor-group (LOGO) design of the initial plan, now a
+sensitivity analysis, ran in the first:
 
-| | Primary run | Revision run |
+| | Descriptor-group run (initial plan) | Revision and person-level run |
 |---|---|---|
-| Steps | 00 to 31, 40 | 50 to 63 |
+| Steps | 00 to 31, 40 | 50 to 81 |
 | Python | 3.11.15 | 3.13.0 |
 | scikit-learn / numpy / pandas / scipy | 1.8.0 / 2.4.4 / 3.0.2 / 1.17.1 | 1.6.0 / 2.2.1 / 2.2.3 / 1.15.0 |
 | File | `requirements.txt` | `requirements-revision.txt` |
@@ -71,7 +85,7 @@ Consequences:
 
 - Everything that is computed **from saved predictions** (all tables, figures and checks) gives the same values in
   both environments.
-- **Refitting the primary models** gives the saved predictions only in the primary environment. In the revision
+- **Refitting the descriptor-group models** gives the saved predictions only in the first environment. In the revision
   environment, gradient boosting and the clock are reproduced exactly; the random forest and the logistic regression
   differ slightly (step 50 measures this: largest difference in a predicted probability 0.067 and 0.013). This is why
   every contrast added in revision refits both of its arms in the revision environment (manuscript, Section IV-B;
@@ -98,7 +112,7 @@ time the data are loaded. `outputs/tables/T_recovered_units.csv` lists the rows 
 
 All commands are run from this folder. On Windows, keep the repository in a short path: paths longer than 260 characters fail.
 
-### 4.1 Fast path: every table, figure and check from the saved predictions (about 10 minutes)
+### 4.1 Fast path: every table, figure and check from the saved predictions (about 11 minutes)
 
 ```bash
 python run_all.py
@@ -116,7 +130,7 @@ score them. The run ends with `ALL CHECKS PASSED` when
 ### 4.2 Checks of the final documents
 
 Two scripts compare the code with the Word files of the manuscript and the Supporting Information, which are not in
-this repository while the paper is under review:
+this repository before publication:
 
 ```bash
 pip install python-docx
@@ -153,7 +167,17 @@ contains the fitting steps added in revision, and with an empty output folder it
 | 59 | within game randomization test, five detectors, sequential stopping at 10 exceedances or 200 replicates | 15 to 30 h |
 | 60 | dose reference (LOGO and 216 pair models) and detectors on the label at severity 2 or more | about 10 min |
 
-A complete `--full` run therefore takes more than a day. To avoid the long steps, copy `outputs/tables/CTRL_REV.csv`,
+The person-level steps added in revision 2:
+
+| Step | What it does | Time on 16 CPUs (15 workers) |
+|---|---|---|
+| 74 | LORO, restart-merged, 559 LPRO pair models and the time + position references (`loro`, `restart`, `lpro`, `tp`) | about 40 min |
+| 69 (`UNIT=rec`) | discrete-time hazard of the first report, LORO | about 1 h alone (4.5 h when sharing the CPUs) |
+| 76 | randomization test of fold MCC, 200 replicates per detector, with and without position | about 11 h |
+| 78 | recording-level controls (1,000 replicates) | about 10 min |
+| 75, 77, 79, 80, 81 | statistics, event-locked check, stimulus reference, figures, identity table | under 1 min each |
+
+A complete `--full` run therefore takes about two to three days. To avoid the long steps, copy `outputs/tables/CTRL_REV.csv`,
 `CTRL_PERM.csv` and `CTRL_PERM_STRAT.csv` into `<fresh folder>/tables` before starting: steps 55, 58 and 59 then find
 their replicates and only summarize them. `CSP_JOBS` sets the number of worker processes of steps 53, 55, 58, 59 and
 60. Step 50 (comparison of refits in the current environment with the saved primary predictions) is not part of
@@ -175,7 +199,29 @@ Supporting Information tables are numbered in the order of their first citation.
 of the order in which they were added; `reference/si_order.json` and `csp.si_revision.SI_NUM` hold the mapping. The
 table below uses the printed numbers of the final documents. All files are under `outputs/tables` unless stated.
 
-### Manuscript
+### Manuscript (version v25, revision 2)
+
+| Item | Content | Steps | Read from |
+|---|---|---|---|
+| Table I | Dataset composition and units | 01, 75 | `T_dataset_facts.csv`, `T_rec_primary.csv` |
+| Table II | Classification of the analyses | text, counts from the tables below | |
+| Table III | Primary comparison, holding out one participant (LORO) | 74 (fits), 75 | `T_rec_primary.csv`, `T_rec_atime.csv` |
+| Table IV | Paired comparison with the clock and with elapsed time; randomization | 75, 76 | `T_rec_primary.csv`, `T_rec_atime.csv`, `T_rec_perm.csv` |
+| Table V | Controls at the recording level | 78 | `T_rec_controls.csv` (replicates: `CTRL_REC.csv`) |
+| Table VI | The three designs side by side | 75, 24, 25 | `T_rec_primary.csv`, `T_rec_restart.csv`, `T_primary_stats.csv`, `T_rec_atime.csv`, `T_lpgo_atime.csv` |
+| Table VII | Reporting checklist (Part A applied, Part B proposed) | text, no computation | |
+| Fig. 1 | Protocol | 80 | `figures/fig1_protocol_rec.png` |
+| Fig. 4 | Primary comparison, hazard of onset | 75, 79, 69 (`UNIT=rec`), 80 | `figures/fig3_primary_rec.png` |
+| Fig. 5 | Controls | 75, 78, 80 | `figures/fig6_controls_rec.png` |
+| Section III-A | Evidence that each recording is one participant | 81 | `T_rec_identity.csv` (`audit/unit/`) |
+| Sections V-B, V-C | Stimulus reference; hazard; event-locked check | 79; 69 (`UNIT=rec`); 77 | `T_rec_stimulus.csv`; `T_rec_hazard.csv`; `T_rec_event_locked.csv` |
+| Supporting Tables S27 to S34 | Person-level details | 75 to 81 | `T_rec_*.csv` |
+
+Every number of the v25 manuscript and Supporting Information was written by `tools/revision/v25/build_v25.py` from
+these outputs and logged with its source; `audit/v25/verify_v25.py` recomputes the person-level results independently
+from the predictions and replicate files and checks the printed values.
+
+### Manuscript (version v24 and earlier; descriptor-group design as primary)
 
 | Item | Content | Steps | Read from |
 |---|---|---|---|

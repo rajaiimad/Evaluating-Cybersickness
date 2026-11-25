@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper and this repository."
-title: "Evaluating Cybersickness Detectors Against an Elapsed Time Baseline: A Group Disjoint Protocol With Positive and Negative Controls: code and results"
+title: "A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based Cybersickness Detectors Against Elapsed Time: code and results"
 authors:
   - {family-names: Darabee, given-names: Rajai}
   - {family-names: Muniandy, given-names: Manoranjitham}
   - {family-names: Cheng, given-names: Wai Khuen}
   - {family-names: Sumiea, given-names: Ebrahim Hamid}
   - {family-names: Shindi, given-names: Omar}
-version: "1.0.0"
+version: "3.0.0"
 license: MIT
 repository-code: "https://github.com/rajaiimad/Evaluating-Cybersickness"
 # doi: 10.5281/zenodo.XXXXXXX   # add after archiving the submitted release on Zenodo

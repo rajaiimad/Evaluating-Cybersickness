@@ -33,7 +33,7 @@ def pct(x):
 
 PR = T("T_primary"); OR = T("T_original99"); F99 = T("T_full99_mlp"); LO = T("T_loro"); SV = T("T_severity")
 S8 = T("T_primary_stats"); LA = T("T_lpgo_atime"); AS = T("T_asev_paired"); ASG = T("T_asev_by_group", None)
-CT = T("T_controls", None); CT = CT[CT.learner == "LR"]; SEC = T("T_secondary_tests", None); K = T("T_constants", "name").value
+CT = T("T_controls", None); CT = CT[CT.learner == "LR"]; SEC = T("T_secondary_tests_v25", None); K = T("T_constants", "name").value
 DP = T("T_deploy", None); PSH = T("T_prior_shift", None); EP = T("T_episodes"); ERR = T("T_episode_random_reference", None)
 S3B = T("T_s3_by_group", None); DF = T("T_dataset_facts", "name").value
 REF = LA.tm_ref.iloc[0]
@@ -116,7 +116,7 @@ out["VIII"] = (["Group", "Primary", "Full"], rows + [["Total", str(len(PRIMARY))
 out["S1"] = (["Family", "Detector", "Contrast", "Estimate", "Test", "p", "BH p (all)"],
              [[r_.family, r_.model, r_.contrast, sg(r_.estimate), r_.test, f3(r_.p), f3(r_.p_bh_all)] for r_ in SEC.itertuples()])
 rows = []
-for lab, TT, ms in [("99 features (descriptors included), LOGO", OR, DET), ("76 features, leave one recording out", LO, ORDER)]:
+for lab, TT, ms in [("99 features (descriptors included), LOGO", OR, DET)]:      # LORO rows: main Table III (revision 2)
     first = True
     for m in ms:
         src = F99 if (TT is OR and m == "MLP") else TT
