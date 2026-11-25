@@ -2,7 +2,7 @@
 Fig. 3(a)). Every plotted value is read from the analysis outputs.
 
   fig1_protocol.png   Fig. 1  evaluation protocol (counts from T_dataset_facts.csv)
-  fig2_leakage.png    Fig. 2  random-window splitting against group-disjoint evaluation (T_leakage, T_leakage_loro)
+  fig2_leakage.png    Fig. 2  random-window splitting against group-disjoint evaluation (T_leakage, T_rec_leakage)
   fig3_primary.png    Fig. 3  primary comparison (T_primary, T_lpgo_atime, P_primary)
   fig4_severity.png   Fig. 4  severity at controlled operating points (CURVE_s3_vs_alarm, T_asev_paired, T_asev_by_group)
   fig5_temporal.png   Fig. 5  smoothing window and nested feature analysis (T_smoothing, T_ablation, T_original99)
@@ -81,7 +81,7 @@ if "1" in which:
 
 # ---------------- Figure 2: leakage demonstration ----------------
 if "2" in which:
-    LK = pd.read_csv(TABLES / "T_leakage.csv").set_index("split"); LL = pd.read_csv(TABLES / "T_leakage_loro.csv").iloc[0]
+    LK = pd.read_csv(TABLES / "T_leakage.csv").set_index("split"); LL = pd.read_csv(TABLES / "T_rec_leakage.csv").iloc[0]      # revision 2: the person-level run
     rnd76, logo76 = LK.loc["random 5 fold, 76 features"], LK.loc["group disjoint, 76 features"]
     rnd99, logo99 = LK.loc["random 5 fold, 99 features"], LK.loc["group disjoint, 99 features"]
     STY = [("Random 5 fold (windows)", "#b01c2e", None), ("Leave-one-recording-out", "#8c8c8c", "//"),

@@ -494,7 +494,7 @@ def si_tables():
                 "detection rates on a synthetic signal added to the 76 features", "check of what the protocol detects"])
     sig = list(PS_.index[PS_.p_perm_bh < 0.05])
     LV = pd.read_csv(TAB / "T_rev_perm_level.csv"); lv = LV[LV.alpha == 0.05].set_index(["kind", "statistic"]).level
-    inv.append(["Level of the randomization test on null data (Section V-D of the main text)", str(len(lv)), "not applicable",
+    inv.append(["Level of the randomization test on null data (Note S8)", str(len(lv)), "not applicable",
                 f"rejections at 5%: time matched AUC {pc(lv[('trait', 'time-matched AUC')])} and {pc(lv[('state_ar', 'time-matched AUC')])}, "
                 f"fold MCC {pc(lv[('trait', 'fold MCC')])} and {pc(lv[('state_ar', 'fold MCC')])}", "check of the test"])
     inv.append(["Within game randomization test (Table S15)", "5", str(len(sig)), ", ".join(sig) or "none",

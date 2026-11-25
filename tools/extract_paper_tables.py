@@ -32,7 +32,7 @@ for name, (i, nh) in {"I": (0, 1), "II": (1, 2), "III": (2, 1), "IV": (3, 2)}.it
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from csp.si_revision import SI_NUM
 si = docx.Document(sys.argv[2]).tables
-assert len(si) in (26, 34), len(si)    # printed in order of first citation (reference/si_order.json)
+assert len(si) in (26, 34, 37), len(si)    # printed in order of first citation (reference/si_order.json)
 si = si[:26]                           # Tables S27 to S34 (revision 2, person level) are checked by audit/v25/verify_v25.py
 heads = {SI_NUM[f"S{i + 1}"]: n for i, n in enumerate([1, 2, 2, 2, 2, 1, 1])}          # header rows of the original seven
 for k in range(len(si)):

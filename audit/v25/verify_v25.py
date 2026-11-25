@@ -51,6 +51,24 @@ check("every abstract numeral is a logged value", all(any(n in v for v in abs_lo
 for bad in ["E-DDQN", "companion manuscript", "reinforcement learning detector", "Beyond the Curated", "one person may appear"]:
     check(f"absent: {bad!r}", bad.lower() not in BOTH.lower())
 
+# Tables S35 to S37 (descriptor-group tables of the previous main text) equal the frozen printed copies that step 40
+# verifies against the code (reference/paper_tables/Table_II..IV)
+import csv as _csv
+from docx.oxml.ns import qn as _qn
+_SI = docx.Document(str(OUT / f"Cybersickness_IEEE_Access_{TAG}_Supplementary.docx")); _cap = None; _T = {}
+for el in _SI.element.body.iterchildren():
+    if el.tag == _qn("w:p"):
+        t = "".join(x.text or "" for x in el.iter(_qn("w:t"))).strip()
+        if t.startswith("TABLE S"): _cap = t
+    elif el.tag == _qn("w:tbl") and _cap in ("TABLE S35", "TABLE S36", "TABLE S37"):
+        _T[_cap] = [[" ".join("".join(n.text or "" for n in q.iter() if n.tag in (_qn("w:t"), _qn("m:t"))) for q in tc.iter(_qn("w:p"))).strip()
+                     for tc in tr.iter(_qn("w:tc"))] for tr in el.iter(_qn("w:tr"))]
+REF = ROOT / "reference" / "paper_tables"
+for cap, name, nh in (("TABLE S35", "Table_II", 2), ("TABLE S36", "Table_III", 1), ("TABLE S37", "Table_IV", 2)):
+    ref = list(_csv.reader(open(REF / f"{name}.csv", encoding="utf-8")))
+    check(f"{cap} equals the step-40-verified printed table {name}", cap in _T and _T[cap][nh:] == ref,
+          (len(_T.get(cap, [])), len(ref)))
+
 # ------------------------------------------------------------------ part 2: recomputation from predictions
 print("== 2. independent recomputation (person level)")
 L = pd.read_csv(PRED / "P_rec_loro.csv")

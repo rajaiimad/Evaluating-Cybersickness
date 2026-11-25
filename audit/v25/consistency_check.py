@@ -53,7 +53,7 @@ def design_of(text, default):
 
 def metric_of(h):
     t = h.lower().replace("_{time}", "_time").replace("a_time", "atime").replace("atime", "atime ")
-    if any(k in t for k in ("null", "det", "mean δ", "mean Δ", "below", "reps", "detected", "worse")): return "raw:" + t.strip()
+    if any(k in t for k in ("null", "det", "mean δ", "mean Δ", "below", "reps", "detected", "worse", "p,", "wilcoxon")): return "raw:" + t.strip()
     if "randomization-code" in t: return "dmcc_randomization_code_refit"
     if "randomization" in t: return "perm_bh"
     if "δmcc" in t or "Δmcc" in h.lower(): return "dmcc"
@@ -87,8 +87,11 @@ for doc, path in (("MS", FOLD / f"Cybersickness_IEEE_Access_{TAG}.docx"), ("SI",
         tl = title.lower()
         base = "LORO" if (doc == "MS" and any(k in tl for k in ("table iii", "table iv", "table v |", "holding out one participant"))) \
             or (doc == "SI" and re.search(r"table s(2[7-9]|3[0-4])\b", tl)) else design_of(title, "LOGO")
-        head = rows[0]; group = ""
-        for r in rows[1:]:
+        nh = 1                                                    # header rows: until the first row with a number
+        while nh < len(rows) - 1 and not any(NUM.search(c) for c in rows[nh][1:]): nh += 1
+        head = [" ".join(dict.fromkeys(x for x in col if x)) for col in zip(*rows[:nh])]; group = ""
+        topic = next((k for k in ("onset", "severity", "episode", "secondary", "randomization", "null replicates", "hazard") if k in tl), "main")
+        for r in rows[nh:]:
             ALLNUM += sum(len(NUM.findall(c)) for c in r)
             ROWS.append((doc, title, group if (r[0] in MODELS or not r[0]) else r[0], " | ".join(r)))
             first, second = r[0], (r[1] if len(r) > 1 else "")
@@ -102,7 +105,9 @@ for doc, path in (("MS", FOLD / f"Cybersickness_IEEE_Access_{TAG}.docx"), ("SI",
                 m = NUM.search(c)
                 if not m or not label or IDENT.match(h.strip().lower()): continue
                 d = design_of(h, base) if any(k in h.lower() for k in ("lpro", "lpgo", "restart", "recordings (", "groups (")) else base
-                CELLS[(d, group, label, ident, metric_of(h) + ("_refit" if "refit" in h.lower() else refit))].append((norm(m.group(0)), f"{doc} {title[:60]!r} [{label} / {h[:30]}]"))
+                met = metric_of(h) + ("_refit" if "refit" in h.lower() else refit)
+                if met.startswith(("p_", "perm")): met += "@" + topic
+                CELLS[(d, group, label, ident, met)].append((norm(m.group(0)), f"{doc} {title[:60]!r} [{label} / {h[:30]}]"))
 
 # ------------------------------------------------------------------ A. table conflicts
 conflicts = []
@@ -122,12 +127,12 @@ def vals_of(files, cols=None, rows=None):
     return out
 
 
-rec_files = [f.name for f in TAB.glob("T_rec_*.csv")] + ["T_leakage_loro.csv", "T_leakage.csv"]
+rec_files = [f.name for f in TAB.glob("T_rec_*.csv")] + ["T_leakage.csv"]
 REC = vals_of(rec_files)
 LOG = pd.read_csv(FOLD / f"{TAG}_numbers.csv")                # values the builder wrote, each with its source output
 REC |= {norm(x).lstrip("-") for v in LOG.printed.astype(str) for x in re.findall(r"[−-]?\d+\.\d{3}\b", v)}
-LOGO = vals_of([f.name for f in TAB.glob("T_*.csv") if not f.name.startswith("T_rec_") and f.name not in ("T_loro.csv",)])
-OLD = vals_of(["T_loro.csv"]) | vals_of(["T_secondary_tests.csv"], rows=lambda t: t.family == "Leave one recording out") \
+LOGO = vals_of([f.name for f in TAB.glob("T_*.csv") if not f.name.startswith("T_rec_") and f.name not in ("T_loro.csv", "T_leakage_loro.csv")])
+OLD = vals_of(["T_loro.csv", "T_leakage_loro.csv"]) | vals_of(["T_secondary_tests.csv"], rows=lambda t: t.family == "Leave one recording out") \
       | vals_of(["T_rev_tm_units.csv"], rows=lambda t: t.design == "loro")
 OLD_ONLY = OLD - REC
 PERSON = re.compile(r"LORO|LPRO|leave-one-recording-out|one participant at a time|person-level|participant as the held-out|held-out participant", re.I)

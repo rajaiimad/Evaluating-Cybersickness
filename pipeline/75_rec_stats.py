@@ -113,3 +113,12 @@ if __name__ == "__main__":
                                                                    slope=float(m.coef_[0, 0])))
     C = pd.DataFrame(cuts); C.to_csv(TABLES / "T_rec_clock_cut.csv", index=False)
     print(C.groupby("design").cut_s.describe().round(1).to_string())
+
+    # ---- leakage at the person level (revision 2): the RF of the person-level run, unsmoothed window predictions pooled
+    #      over the held-out recordings (threshold 0.5), the participant-held-out bar of Fig. 3. It replaces the earlier
+    #      leave-one-recording-out run of step 22 (T_leakage_loro.csv, first environment), which the paper no longer uses.
+    from sklearn.metrics import matthews_corrcoef, accuracy_score, roc_auc_score
+    g = L[L.model == "RF"]; pr = (g.proba.values >= 0.5).astype(int)
+    pd.DataFrame([dict(model="RF", split="leave one recording out, 76 features (person-level run)", acc=accuracy_score(g.y, pr),
+                       mcc=matthews_corrcoef(g.y, pr), auc=roc_auc_score(g.y, g.proba))]).to_csv(TABLES / "T_rec_leakage.csv", index=False)
+    print(pd.read_csv(TABLES / "T_rec_leakage.csv").round(4).to_string())
