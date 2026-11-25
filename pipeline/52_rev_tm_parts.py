@@ -1,4 +1,4 @@
-"""Step 52 (revision). What the time matched AUC measures, from the shipped predictions (no model is fitted).
+"""Step 52 (revision). What the time matched AUC measures, from the saved predictions (no model is fitted).
 
   T_rev_tm_coverage.csv   bins, kept bins, windows and pairs in kept bins, share of within group pairs, for bin widths
                           15, 30, 60 s and minimum counts 10, 20, 40 per bin

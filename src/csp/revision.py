@@ -1,4 +1,4 @@
-"""Library for the revision analyses (steps 50 to 58). Nothing here changes a shipped result.
+"""Library for the revision analyses (steps 50 to 58). Nothing here changes a saved result.
 
 ATimeParts   the time matched AUC of csp.inference.ATime split into its within group part (both windows of a pair from
              the same reconstructed group, so one LOGO model scores both) and its between group part (the two windows
@@ -7,7 +7,7 @@ ATimeParts   the time matched AUC of csp.inference.ATime split into its within g
              bin are parameters (30 s and 20 in the paper). Group bootstrap in closed form: under multiplicities m a
              positive window of g meets a negative window of h m_g m_h times (also for g = h, where copies of the
              same group meet each other), as in csp.inference.ATime.
-pair_scores  smoothed LPGO scores per pair of groups from the shipped lpgo/ files."""
+pair_scores  smoothed LPGO scores per pair of groups from the saved lpgo/ files."""
 import numpy as np, pandas as pd
 from csp.paths import LPGO
 from csp.metrics import trailing, W

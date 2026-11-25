@@ -2,7 +2,7 @@
 
 The revision analyses were run in a newer Python environment than the reported run (README). This step refits the
 primary LOGO models of RF, GB, LR and the clock in the current environment and compares their held out probabilities
-with the shipped predictions (outputs/predictions/P_primary.csv, P_primary_clock.csv). It writes
+with the saved predictions (outputs/predictions/P_primary.csv, P_primary_clock.csv). It writes
 outputs/tables/T_rev_env_check.csv (largest absolute difference per model, fit time per fold) and fails if a
 difference exceeds 1e-6. The MLP is not refitted here (it is not used by the revision analyses).
 
@@ -30,5 +30,5 @@ if __name__ == "__main__":
                          pandas=pd.__version__, scipy=scipy.__version__))
         print(rows[-1], flush=True)
     T = pd.DataFrame(rows); T.to_csv(TABLES / "T_rev_env_check.csv", index=False)
-    assert (T.max_abs_diff <= 1e-6).all(), "the current environment does not reproduce the shipped predictions"
-    print("environment reproduces the shipped primary predictions")
+    assert (T.max_abs_diff <= 1e-6).all(), "the current environment does not reproduce the saved predictions"
+    print("environment reproduces the saved primary predictions")

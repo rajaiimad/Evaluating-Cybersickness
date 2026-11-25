@@ -42,7 +42,9 @@ ap.add_argument("--from", dest="start", default=None); ap.add_argument("--only",
 a = ap.parse_args()
 steps = STEPS
 if a.only: steps = [s for s in steps if s[0].startswith("pipeline/" + a.only)]
-elif a.start: steps = [s for s in steps if s[0].startswith("pipeline/") and s[0][9:11] >= a.start]
+elif a.start:   # from the first step with that number on, in run order (checks in audit/ included)
+    first = next(i for i, s in enumerate(steps) if s[0].startswith("pipeline/" + a.start))
+    steps = steps[first:]
 # Thread count of the reported run: 2. The logistic regression on the 76 features (lbfgs) reaches a slightly different
 # optimum with another number of BLAS threads, so every step is pinned to this value. Set CSP_THREADS to change it.
 THREADS = os.environ.get("CSP_THREADS", "2")

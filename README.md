@@ -64,7 +64,16 @@ The results were produced in two environments:
 
 The primary comparison of the paper (steps 74 to 81) ran entirely in environment 2. Statistics computed from saved
 predictions are the same in both environments. If you refit the random forest or the logistic regression in the other
-environment, the predicted probabilities can change slightly; `pipeline/50_env_check.py` measures this.
+environment, the predicted probabilities can change slightly. `pipeline/50_env_check.py` (not part of `run_all.py`)
+refits the LOGO models of RF, GB, LR and the clock and reports the largest difference from the predictions in
+`outputs/predictions` (`T_rev_env_check.csv`). It stops with an assertion error after writing that table if a difference
+exceeds 1e-6. Run in a recreated environment 1 against the predictions of the reported run, it gave 2e-16 for RF, GB and
+the clock and 0.024 for LR, whose solution depends on the BLAS library of the machine; this is the check reported in
+Supplementary Note S2.
+
+To reproduce the reported values exactly, run each step with the environment of its column. `--only` takes a prefix of
+the step number: for example, `python run_all.py --only 1` runs steps 10 to 16, and `python run_all.py --from 74` runs
+step 74 and every step after it in `run_all.py`.
 
 On Windows, clone the repository into a short path. Paths longer than 260 characters fail.
 
@@ -72,7 +81,7 @@ On Windows, clone the repository into a short path. Paths longer than 260 charac
 
 ```bash
 python run_all.py                  # every step, from download to figures
-python run_all.py --from 74        # start at a given step
+python run_all.py --from 74        # start at a given step and run the rest in order
 python run_all.py --only 75        # run one step
 ```
 
@@ -107,9 +116,9 @@ All files are in `outputs/tables` unless stated otherwise.
 | Paper item | Content | Steps | Output |
 |---|---|---|---|
 | Table I | Dataset composition and units | 01, 75 | `T_dataset_facts.csv`, `T_rec_primary.csv` |
-| Table II | Classification of the analyses | text only | |
+| Table II | Classification of the analyses (counts of recordings and windows) | 01, 75 | `T_dataset_facts.csv`, `T_rec_*.csv` |
 | Table III | Primary comparison, LORO | 74, 75 | `T_rec_primary.csv`, `T_rec_atime.csv` |
-| Table IV | Paired comparison with the clock and with elapsed time; randomization test | 75, 76, 79 | `T_rec_primary.csv`, `T_rec_atime.csv`, `T_rec_perm.csv`, `T_rec_stimulus.csv` |
+| Table IV | Paired comparison with the clock and with elapsed time; randomization test | 75, 76 | `T_rec_primary.csv`, `T_rec_atime.csv`, `T_rec_perm.csv` |
 | Table V | Positive and negative controls, LORO | 78 | `T_rec_controls.csv` (replicates: `CTRL_REC.csv`) |
 | Table VI | Detector minus reference under the three designs | 74, 75, 24, 25 | `T_rec_primary.csv`, `T_rec_restart.csv`, `T_primary_stats.csv`, `T_rec_atime.csv`, `T_lpgo_atime.csv` |
 | Table VII | Reporting checklist | text only | |
@@ -119,6 +128,7 @@ All files are in `outputs/tables` unless stated otherwise.
 | Fig. 4 | Primary comparison and onset hazard | 69 (`UNIT=rec`), 75, 79, 80 | `outputs/figures/fig3_primary_rec.png` |
 | Fig. 5 | Controls | 75, 78, 80 | `outputs/figures/fig6_controls_rec.png` |
 | Section III-A | Each recording is one participant | `audit/unit/`, 81 | `T_rec_identity.csv` |
+| Section IV-B | Stimulus reference (elapsed time and player position) | 74 (`tp`), 79 | `T_rec_stimulus.csv` |
 | Section IV-C | Onset of the first report | 69 (`UNIT=rec`), 77 | `T_rec_hazard.csv`, `T_rec_event_locked.csv` |
 
 The tables of the Supplementary Information come from the same steps. The docstring of each step names the tables it

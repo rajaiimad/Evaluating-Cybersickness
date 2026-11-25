@@ -5,7 +5,7 @@
                        and between group parts, with 95% group bootstrap intervals (1,000 shared draws, seed 0)
   T_rev_scenario_contrast.csv   with scenario minus without scenario (F76 minus F66) for RF, GB, RF+GB, LR, and each
                        detector minus the "GB time and scenario" reference, on the LPGO time matched AUC
-  T_rev_refit_vs_shipped.csv    the F76 refits of this environment against the shipped primary values"""
+  T_rev_refit_vs_shipped.csv    the F76 refits of this environment against the saved primary values"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from csp.inference import *       # noqa: F401,F403
 from csp.revision import ATimeParts, load_pair_dir
@@ -45,7 +45,7 @@ if __name__ == "__main__":
                         hi=np.nanpercentile(dd[:, 0], 97.5), d_between=E[a][2] - E[b][2],
                         d_within=E[a][1] - E[b][1]))
     C_ = pd.DataFrame(con); C_.to_csv(TABLES / "T_rev_scenario_contrast.csv", index=False); print(C_.round(3).to_string())
-    # refit (this environment) against shipped values for F76
+    # refit (this environment) against saved values for F76
     LP = pd.read_csv(TABLES / "T_lpgo_atime.csv").set_index("model"); PR = pd.read_csv(TABLES / "T_primary.csv").set_index("model")
     rv = [dict(model=m, mcc_refit=T.set_index("model").loc[m, "mcc"], mcc_shipped=PR.loc[m, "mcc"],
                tm_lpgo_refit=E[m][0], tm_lpgo_shipped=LP.loc[m, "tm_lpo"]) for m in ["RF", "GB", "RF+GB", "LR"]]

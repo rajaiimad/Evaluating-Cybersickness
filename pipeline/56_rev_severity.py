@@ -1,4 +1,4 @@
-"""Step 56 (revision). Severity ranking conditioned on elapsed time, from the shipped primary predictions.
+"""Step 56 (revision). Severity ranking conditioned on elapsed time, from the saved primary predictions.
 
 A_sev (Section III-F, eq. 17) compares severity 3 with severity 1 windows of the same group at any times. Severity 3
 windows tend to come later, so a score that only tracks time can rank them well. Here only pairs in the same 30 s

@@ -1,6 +1,6 @@
 """Step 60 (revision). Three checks that the time matched AUC cannot give.
 
-1. Onset timing within each recording (no refit; shipped primary LOGO predictions and the clock). For each of the 26
+1. Onset timing within each recording (no refit; saved primary LOGO predictions and the clock). For each of the 26
    recordings that become positive, onset = elapsed time of the first positive window; first alarm = elapsed time of
    the first window predicted positive by the primary rule (trailing mean over w = 61 windows, tau = 0.5), from the
    start of the recording. Onset error = first alarm minus onset (negative: alarm before onset); a recording without

@@ -98,7 +98,7 @@ def summarise(R):
 
 if __name__ == "__main__":
     out = TABLES / "CTRL_REV.csv"; done = set()
-    if len(sys.argv) > 1 and sys.argv[1] == "summary":           # fast path: summarise the shipped replicates
+    if len(sys.argv) > 1 and sys.argv[1] == "summary":           # fast path: summarise the saved replicates
         S = summarise(pd.read_csv(out)); S.to_csv(TABLES / "T_rev_controls.csv", index=False); print(S.round(3).to_string())
         sys.exit(0)
     if out.exists():
