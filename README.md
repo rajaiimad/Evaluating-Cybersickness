@@ -1,7 +1,6 @@
 # A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based Cybersickness Detectors Against Elapsed Time
 
-Analysis code for the paper **"A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based
-Cybersickness Detectors Against Elapsed Time"** (R. Darabee, M. Muniandy, W. K. Cheng, E. H. Sumiea, O. Shindi).
+Analysis code for the paper above, by R. Darabee, M. Muniandy, W. K. Cheng, E. H. Sumiea and O. Shindi.
 
 The code takes the public UFFCSData gameplay dataset, fits the detectors and the elapsed-time clock, and computes every
 result table and figure of the paper. This repository holds code only. The first step downloads the data, and running
