@@ -73,7 +73,7 @@ def metric_of(h):
     return "raw:" + re.sub(r"\s+", " ", h.strip().lower())
 
 
-CELLS = defaultdict(list); ALLNUM = 0; SENT = []
+CELLS = defaultdict(list); ALLNUM = 0; SENT = []; ROWS = []
 IDENT = re.compile(r"^(δ|w|τ|threshold|signal|kind|features|learner|variant|setting|design|contrast|family|subset|bins?|unit|"
                    r"model or contrast|model or signal|setting|reps|replicates|events)$")
 for doc, path in (("MS", FOLD / f"Cybersickness_IEEE_Access_{TAG}.docx"), ("SI", FOLD / f"Cybersickness_IEEE_Access_{TAG}_Supplementary.docx")):
@@ -90,6 +90,7 @@ for doc, path in (("MS", FOLD / f"Cybersickness_IEEE_Access_{TAG}.docx"), ("SI",
         head = rows[0]; group = ""
         for r in rows[1:]:
             ALLNUM += sum(len(NUM.findall(c)) for c in r)
+            ROWS.append((doc, title, group if (r[0] in MODELS or not r[0]) else r[0], " | ".join(r)))
             first, second = r[0], (r[1] if len(r) > 1 else "")
             if first and first not in MODELS and not first.startswith("Clock") and second in MODELS: group, label, start = first, second, 2
             elif not first and second in MODELS: label, start = second, 2
@@ -132,6 +133,13 @@ OLD_ONLY = OLD - REC
 PERSON = re.compile(r"LORO|LPRO|leave-one-recording-out|one participant at a time|person-level|participant as the held-out|held-out participant", re.I)
 GROUPW = re.compile(r"LOGO|LPGO|descriptor-group|reconstructed group|\bgroups?\b", re.I)
 checked = 0
+# table rows labelled with the person-level design must carry values of the person-level run
+for doc, title, grp, row in ROWS:
+    lab = f"{title} {grp} {row.split(' | ')[0]}"
+    if not PERSON.search(lab) or re.search(r"LOGO|LPGO|descriptor-group", lab): continue
+    for x in re.findall(r"[−-]?\d+\.\d{3}\b", row):
+        x = norm(x).lstrip("-"); checked += 1
+        if x not in REC: conflicts.append(("table row of the person-level design, value not in its outputs", x, f"{doc} {title[:50]} | {row[:110]}"))
 for doc, s in SENT:
     if not PERSON.search(s): continue
     nums = [norm(x).lstrip("-") for x in re.findall(r"[−-]?\d+\.\d{3}\b", s)]
