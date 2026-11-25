@@ -182,14 +182,14 @@ def si_tables():
     rows = []
     for m in SUP:
         r = PS_.loc[m]
-        rows.append([m, s3(PA.loc[m, "d_full"]) + " " + ci(PA.loc[m, "d_full_lo"], PA.loc[m, "d_full_hi"]), s3(r.observed),
+        rows.append([m, s3(PA.loc[m, "d_full"]) + " " + ci(PA.loc[m, "d_full_lo"], PA.loc[m, "d_full_hi"]),
                      f"{int(r.reps)}", f3(r.null_mean), f3(r.null_q975), f"{r.p_perm:.3f} [{r.p_mc_lo:.3f}, {r.p_mc_hi:.3f}]",
                      f"{r.p_perm_bh:.3f}", f"{r.p_perm_between:.3f}", f"{r.p_perm_within:.3f}",
                      f"{PN.loc[m, 'p_perm']:.3f}" if m in PN.index else "",
                      (f3(thr(m, "trait")) + " / " + f3(thr(m, "state_ar"))) if m in ("RF", "GB") else ""])
     _add("TABLE S15", "Randomization tests and null thresholds for the time matched advantage of the real detectors: LPGO time matched AUC minus "
                    "elapsed time against refitted randomization nulls and one feature null thresholds",
-         ["Detector", "Observed, LOGO fits [bootstrap CI]", "Observed, refit", "Replicates", "Null mean", "Null 97.5%",
+         ["Detector", "Observed, LOGO fits [bootstrap CI]", "Replicates", "Null mean", "Null 97.5%",
           "p [Monte Carlo 95% CI]", "Adjusted p (BH)", "Between-group p", "Within-group p", "p, all features reassigned",
           "One feature thresholds (trait / state)"], rows,
          "Exploratory test (within game randomization): in each replicate the 65 feature trajectories that are neither elapsed "
@@ -212,7 +212,7 @@ def si_tables():
          + ", ".join(f"{l} {f3(PN.loc[l, 'null_mean'])}" for l in PN.index) + "). One feature thresholds: 97.5th "
          "percentile of the null replicates of the controls run with the detector's own learner on elapsed time and one "
          "synthetic feature (Table S13); they do not apply to detectors with 76 features and are shown for comparison.",
-         widths=[700, 1250, 800, 850, 600, 650, 1150, 750, 750, 700, 850, 950])
+         widths=[700, 1400, 850, 650, 700, 1200, 800, 800, 750, 900, 1000])
 
     # S16 onset timing within recordings (step 60)
     ON = pd.read_csv(TAB / "T_rev_onset.csv").set_index("model"); OP = pd.read_csv(TAB / "T_rev_onset_paired.csv").set_index("model")
@@ -365,9 +365,9 @@ def si_tables():
     # S24 diagnostics of the null replicates of the randomization test (step 59); fold MCC on a fixed budget of 200
     # replicates per detector (audit/perm_mcc/verify_fixed200.py), not on the replicates of the time matched stopping rule
     FX = pd.read_csv(TAB / "T_audit_perm_mcc_fixed200.csv").set_index("learner")
-    rows = [[m, f"{int(r.reps)}", f3(r.null_q95), f3(r.null_q975), s3(r.observed),
+    rows = [[m, f"{int(r.reps)}", f3(r.null_q95), f3(r.null_q975),
              f"{int(r.null_above_k)} of {int(r.reps)} ({100 * r.null_above:.1f}%)",
-             f"{int(r.null_below_k)} of {int(r.reps)} ({100 * r.null_below:.1f}%)", s3(r.observed_dmcc),
+             f"{int(r.null_below_k)} of {int(r.reps)} ({100 * r.null_below:.1f}%)",
              s3(FX.loc[m, "null_mean"]), f"{FX.loc[m, 'p']:.3f}"] for m, r in PS_.loc[SUP].iterrows()]
     assert all(abs(FX.loc[m, "observed"] - PS_.loc[m, "observed_dmcc"]) < 1e-12 and int(FX.loc[m, "B"]) == 200 for m in SUP)
     from csp.inference import bh
@@ -381,8 +381,8 @@ def si_tables():
               + ", ".join(f"{EX4.loc[m, 'GR_p']:.3f}" for m in L4) + " (Benjamini–Hochberg over the four detectors "
               + ", ".join(f"{v:.3f}" for v in bh(EX4.GR_p.values)) + ").")
     _add("TABLE S24", "Null replicates of the within game randomization test: critical values, coverage of the group bootstrap and fold MCC",
-         ["Detector", "Replicates for time matched AUC", "Null 95%", "Null 97.5%", "Observed, refit", "Bootstrap CI above zero",
-          "Bootstrap CI below zero", "Observed ΔMCC", "Null mean ΔMCC (200 replicates)", "p, fold MCC (200 replicates)"], rows,
+         ["Detector", "Replicates for time matched AUC", "Null 95%", "Null 97.5%", "Bootstrap CI above zero",
+          "Bootstrap CI below zero", "Null mean ΔMCC (200 replicates)", "p, fold MCC (200 replicates)"], rows,
          "Replicates for time matched AUC: replicates of Table S15, set by its stopping rule; they apply to the columns up to "
          "Bootstrap CI below zero. The fold MCC columns use 200 replicates for every detector. Null 95%, 97.5%: percentiles of the LPGO time matched AUC minus elapsed time in the "
          "null replicates; the 95th percentile is the unadjusted critical value of the one sided test at the 5% level. "
@@ -395,7 +395,7 @@ def si_tables():
          + ", ".join(f"{int(FX.loc[m, 'exceed'])} for {m}" for m in SUP) + "). With the replicates of the stopping rule "
          "the values were " + ", ".join(f"{m} {PS_.loc[m, 'p_perm_mcc']:.3f}" for m in SUP) + ". The fold MCC p is a "
          "check that the telemetry is related to the labels, not a test of an advantage over the clock. " + EXNOTE,
-         widths=[800, 900, 800, 800, 900, 1500, 1500, 900, 900, 800])
+         widths=[900, 1100, 900, 900, 1700, 1700, 1100, 1000])
 
     # S25 time only negative controls, pooled against LPGO scoring (step 25)
     LA = pd.read_csv(TAB / "T_lpgo_atime.csv").set_index("model")

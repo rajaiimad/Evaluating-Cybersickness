@@ -75,11 +75,13 @@ sensitivity analysis, ran in the first:
 
 | | Descriptor-group run (initial plan) | Revision and person-level run |
 |---|---|---|
-| Steps | 00 to 31, 40 | 50 to 81 |
+| Steps | 00 to 31, 40; 53, 60 (dose part) and 73 | 50 to 81, except those three |
 | Python | 3.11.15 | 3.13.0 |
 | scikit-learn / numpy / pandas / scipy | 1.8.0 / 2.4.4 / 3.0.2 / 1.17.1 | 1.6.0 / 2.2.1 / 2.2.3 / 1.15.0 |
 | File | `requirements.txt` | `requirements-revision.txt` |
 | Threads | 2 (pinned by `run_all.py`) | one BLAS thread per worker process |
+
+Steps 53, 60 (dose part) and 73 take the saved descriptor-group predictions as the full-detector arm of their comparisons and fit the other arms in the first environment (`requirements.txt`), so that the full detectors in Tables S12, S13 and S16 are exactly those of the descriptor-group tables. Run them with that environment's Python; `pipeline/50_env_check.py` checks it (on the authors' machine it reproduces RF, GB and the clock to 2e-16 and LR, whose solution depends on the BLAS of the machine, to 0.024; `outputs/tables/T_env1_check.csv`).
 
 Consequences:
 

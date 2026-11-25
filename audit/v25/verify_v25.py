@@ -69,6 +69,27 @@ for cap, name, nh in (("TABLE S35", "Table_II", 2), ("TABLE S36", "Table_III", 1
     check(f"{cap} equals the step-40-verified printed table {name}", cap in _T and _T[cap][nh:] == ref,
           (len(_T.get(cap, [])), len(ref)))
 
+# no refit of a descriptor-group detector is printed: the full-detector rows of Tables S12 and S16 carry the values of
+# the descriptor-group fits (T_primary_stats, T_lpgo_atime), and Tables S9 and S20 carry no refit column
+_rows = {}
+for el in _SI.element.body.iterchildren():
+    if el.tag == _qn("w:p"):
+        t = "".join(x.text or "" for x in el.iter(_qn("w:t"))).strip()
+        if t.startswith("TABLE S"): _cap = t
+    elif el.tag == _qn("w:tbl"):
+        _rows[_cap] = [[" ".join("".join(n.text or "" for n in q.iter() if n.tag == _qn("w:t")) for q in tc.iter(_qn("w:p"))).strip()
+                        for tc in tr.iter(_qn("w:tc"))] for tr in el.iter(_qn("w:tr"))]
+_G = pd.read_csv(TAB / "T_primary_stats.csv").set_index("model"); _LG = pd.read_csv(TAB / "T_lpgo_atime.csv").set_index("model")
+for m in ["RF", "GB", "RF+GB", "LR"]:
+    r = [x for x in _rows["TABLE S12"] if x[0] == m][0]
+    check(f"Table S12 {m}: fold MCC, ΔMCC and ΔAtime are the descriptor-group values",
+          r[1] == f3(_G.loc[m, "mcc"]) and r[2] == sg(_G.loc[m, "dmcc"]) and r[4].split()[0] == sg(_LG.loc[m, "d_lpo"]), r[:5])
+for m in ["RF", "GB", "RF+GB"]:
+    r = [x for x in _rows["TABLE S16"] if x[0].startswith("Full detector minus") and x[1] == m][0]
+    check(f"Table S16 full {m}: fold MCC is the descriptor-group value", r[2] == f3(_G.loc[m, "mcc"]), r[:4])
+for cap in ("TABLE S9", "TABLE S20"):
+    check(f"{cap} has no refit column", not any("refit" in h.lower() for h in _rows[cap][0]), _rows[cap][0])
+
 # ------------------------------------------------------------------ part 2: recomputation from predictions
 print("== 2. independent recomputation (person level)")
 L = pd.read_csv(PRED / "P_rec_loro.csv")

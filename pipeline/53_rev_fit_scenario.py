@@ -4,8 +4,11 @@ Question: how much of the detectors' advantage over elapsed time at matched time
 (which game and which experimental condition is running), which a developer knows without sensing the user?
 
 Feature sets
-  F76    the primary 76 features (refitted here so that both arms of every contrast come from this environment;
-         step 50 shows that the RF and the LR of this environment differ slightly from the shipped fits)
+  F76    the primary 76 features. Revision 2: not refitted; the saved descriptor-group predictions are used (LOGO:
+         P_primary.csv; LPGO: lpgo/pair_<g>_<h>.csv), so the full detectors of every contrast are exactly those of
+         the descriptor-group tables. The other arms are fitted here and must be run in the environment of those
+         predictions (requirements.txt; step 50 reproduces RF, GB and the clock to 1e-16 there, LR to about 1e-2,
+         which depends on the BLAS of the machine)
   F66    F76 without the 7 condition indicators and the 3 trailing means of the camera field of view (field of view
          is constant within a recording and takes two values, one per game)
   SCEN   elapsed time + the 7 condition indicators + the field of view (CameraFieldOfView_mean30): a "time and
@@ -39,8 +42,8 @@ def rf1():
                                   n_jobs=1, random_state=42)
 
 
-FITS = [("RF", F76, rf1), ("GB", F76, gb), ("LR", F76, lr),
-        ("RF no scenario", F66, rf1), ("GB no scenario", F66, gb), ("LR no scenario", F66, lr),
+SAVED = ["RF", "GB", "LR", "RF+GB"]                  # F76 arm: saved descriptor-group predictions
+FITS = [("RF no scenario", F66, rf1), ("GB no scenario", F66, gb), ("LR no scenario", F66, lr),
         ("LR time and scenario", SCEN, lr), ("GB time and scenario", SCEN, gb)]
 HASPOS = set(np.unique(pid[y == 1]))
 PAIRS = [(g, h) for g, h in itertools.combinations(np.unique(pid), 2) if g in HASPOS or h in HASPOS]
@@ -51,7 +54,6 @@ def fit_all(tr, te):
     for name, feats, fn in FITS:
         Xa = X[feats].values.astype(float); sc = RobustScaler().fit(Xa[tr])
         m = fn().fit(sc.transform(Xa[tr]), y[tr]); probs[name] = m.predict_proba(sc.transform(Xa[te]))[:, 1]
-    probs["RF+GB"] = (probs["RF"] + probs["GB"]) / 2
     probs["RF+GB no scenario"] = (probs["RF no scenario"] + probs["GB no scenario"]) / 2
     return probs
 
@@ -61,10 +63,21 @@ def frame(probs, te, **extra):
                                         sev=sev[te], t=t_el[te], proba=p)) for n, p in probs.items()], ignore_index=True)
 
 
+def saved(rows, te):
+    out = {}
+    for n in SAVED:
+        r = rows[rows.model == n]; assert len(r) == len(te) and (r.y.values == y[te]).all() and np.allclose(r.t.values, t_el[te])
+        out[n] = r.proba.values
+    return out
+
+
+SHIP = pd.read_csv(PRED / "P_primary.csv")
+
+
 def logo_fold(k, g):
     tr, te = np.where(pid != g)[0], np.where(pid == g)[0]
     assert not set(sess[tr]) & set(sess[te])
-    return frame(fit_all(tr, te), te, fold=k)
+    return frame({**saved(SHIP[SHIP.fold == k], te), **fit_all(tr, te)}, te, fold=k)
 
 
 def pair(g, h):
@@ -72,7 +85,9 @@ def pair(g, h):
     if f.exists(): return
     te = np.where((pid == g) | (pid == h))[0]; tr = np.where((pid != g) & (pid != h))[0]
     assert not {g, h} & set(pid[tr]) and not set(sess[tr]) & set(sess[te])
-    frame(fit_all(tr, te), te, pair_g=g, pair_h=h).to_csv(f, index=False)
+    sp = pd.read_csv(PRED / "lpgo" / f"pair_{g}_{h}.csv")              # saved LPGO predictions, same row order
+    probs = saved(sp, te)
+    frame({**probs, **fit_all(tr, te)}, te, pair_g=g, pair_h=h).to_csv(f, index=False)
 
 
 if __name__ == "__main__":
