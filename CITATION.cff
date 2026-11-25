@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper and this repository."
-title: "A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based Cybersickness Detectors Against Elapsed Time: code and results"
+title: "A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based Cybersickness Detectors Against Elapsed Time: code"
 authors:
   - {family-names: Darabee, given-names: Rajai}
   - {family-names: Muniandy, given-names: Manoranjitham}

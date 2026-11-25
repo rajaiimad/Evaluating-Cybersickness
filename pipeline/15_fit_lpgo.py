@@ -4,7 +4,7 @@ Thread settings of the reported run: the first 14 pairs were fitted with 2 threa
 OMP_NUM_THREADS=1 for the other 202 pairs. Only the logistic regression on the 76 features depends on the number of
 BLAS threads (lbfgs reaches a slightly different optimum; its LPGO time matched AUC changes by at most 1.1e-5). To
 reproduce the reported predictions exactly, this step fits the first REPORTED_2THREAD_PAIRS pairs with the thread
-count set by run_all.py (2) and the others with one thread (threadpoolctl). docs/AUDIT.md, section 3.
+count set by run_all.py (2) and the others with one thread (threadpoolctl).
 
 Within a 30 s bin of elapsed time the positive and negative windows of a pair mostly come from different participant
 groups. Under LOGO the two windows are scored by two different fold models, each trained without the group it scores;

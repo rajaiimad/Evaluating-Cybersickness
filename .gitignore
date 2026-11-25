@@ -6,3 +6,9 @@ venv/
 Thumbs.db
 # scratch output of a separate run (set CSP_OUTPUTS to a folder outside the repository instead)
 outputs_refit/
+# created by running the code (not part of the repository)
+outputs/
+data/raw/*
+!data/raw/README.md
+audit/unit/*.csv
+audit/**/*.txt

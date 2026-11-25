@@ -1,2 +1,0 @@
-model,split,acc,mcc,auc
-RF,"leave one recording out, 76 features (person-level run)",0.6614483493077742,0.31060879811589054,0.7255573255987601

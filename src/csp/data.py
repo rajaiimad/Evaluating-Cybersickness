@@ -5,7 +5,7 @@ The public file dataset.csv carries no participant or recording identifier. Both
   recording (column "session")       = maximal run of rows between two decreases of TimeStamp          -> 35
   participant group ("participant")  = one combination of the seven participant descriptor columns      -> 22
 The recovery is asserted every time the data are loaded. A participant group is a descriptor profile, not a verified
-person (see docs/AUDIT.md and the paper, Section III-A).
+person (see the paper, Section III-A).
 
 The feature representation (make_features) has 99 columns; the primary 76 feature set is selected in csp.design."""
 import numpy as np, pandas as pd
