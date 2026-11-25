@@ -1,4 +1,4 @@
-# Evaluating Cybersickness Detectors Against Elapsed Time: code
+# A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based Cybersickness Detectors Against Elapsed Time
 
 Analysis code for the paper **"A Timer Is the Baseline to Beat: Person-Level Evaluation of Telemetry-Based
 Cybersickness Detectors Against Elapsed Time"** (R. Darabee, M. Muniandy, W. K. Cheng, E. H. Sumiea, O. Shindi).
