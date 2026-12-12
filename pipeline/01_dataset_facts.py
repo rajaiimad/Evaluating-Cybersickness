@@ -1,5 +1,5 @@
 """Step 01. Facts about the dataset, the recovered units and the feature representation that the paper reports in
-Section III-A/B, Table II and Section IV-A, computed from dataset.csv (no model is fitted).
+Sects. 3.1 and 3.2 and Table 1, computed from dataset.csv (no model is fitted).
 
 Outputs
   outputs/tables/T_dataset_facts.csv     name, value

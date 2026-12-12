@@ -14,7 +14,7 @@ Feature sets
   SCEN   elapsed time + the 7 condition indicators + the field of view (CameraFieldOfView_mean30): a "time and
          scenario" reference that uses no sensing of the user
 Detectors: RF, GB, LR on F76 and F66 (RF+GB is their mean); LR and GB on SCEN. MLP not refitted (slowest and least
-stable across seeds, Section V-A).
+stable across seeds, Note S7).
 
 Designs: LOGO (22 folds) and LPGO (the 216 pairs of step 15), same scaling, hyperparameters and seeds as the primary
 run. One BLAS thread per worker.

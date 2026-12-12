@@ -1,7 +1,7 @@
 """Step 66 (revision). A more flexible time-only reference: the spline clock.
 
-The clock is a logistic regression on elapsed time, so its probability is monotone in time. Reviewers asked whether a
-stronger time-only reference would change the comparison. The spline clock is the same class-balanced logistic
+The clock is a logistic regression on elapsed time, so its probability is monotone in time. This step asks whether
+a stronger time-only reference changes the comparison. The spline clock is the same class-balanced logistic
 regression on a cubic B-spline basis of elapsed time (5 knots, set before fitting, linear extrapolation), fitted under
 LOGO with the scaling, folds and rule (w = 61, tau = 0.5) of the primary analysis. It uses no telemetry.
 

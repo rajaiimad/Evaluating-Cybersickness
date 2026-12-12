@@ -1,7 +1,7 @@
 """Step 80 (revision 2). Figures of the person-level (recording) design, from the outputs of steps 69 (UNIT=rec), 74,
 75, 78 and 79. Every plotted value is read from these outputs.
 
-  fig1_protocol_rec.png  Fig. 1  evaluation protocol with the recording as the held-out unit (T_dataset_facts)
+  fig1_protocol_rec.png  simple version of Fig. 1 (evaluation protocol; the published figure is a drawn schematic)
   fig3_primary_rec.png   Fig. 4  primary comparison: (a) fold MCC over the two-class recordings with the per-recording
                                  values, (b) time-matched AUC (LPRO and pooled LORO scoring, time+position references),
                                  (c) held-out onset log-likelihood against the time-only hazard (T_rec_primary, P_rec_loro,

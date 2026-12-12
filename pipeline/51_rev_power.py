@@ -2,10 +2,10 @@
 
 The reported minimum detectable difference (MDD) and the number of two class groups needed (step 24) use the
 standard deviation of the paired fold differences without the Nadeau and Bengio correction, while the corrected
-paired t test of Table IV inflates the variance by (1/J + rho) / (1/J), rho = mean n_test / n_train. This step reports
+paired t test of Table S36 inflates the variance by (1/J + rho) / (1/J), rho = mean n_test / n_train. This step reports
 both bases and adds 95% intervals for every detector minus clock difference (plain paired t and corrected).
 
-Smoothing window disclosure: detector minus clock fold MCC at every window of the sweep (Table S1 rows plus w = 61),
+Smoothing window disclosure: detector minus clock fold MCC at every window of the sweep (Table S6),
 and the window at which each detector's gap is largest.
 
 Outputs: outputs/tables/T_rev_power.csv, outputs/tables/T_rev_window_gap.csv"""

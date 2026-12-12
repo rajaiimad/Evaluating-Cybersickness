@@ -1,5 +1,5 @@
 """Step 02. Links the 35 recordings of dataset.csv to the two archives of UFFCSData and derives the start times used
-in Section III-A to judge whether a participant group is one person. No model is fitted; nothing later depends on it.
+in Note S1 of Online Resource 1 to judge whether a participant group is one person. No model is fitted; nothing later depends on it.
 
 Inputs: data/raw/DATABASE_SELECTED_DATA.zip and data/raw/RAW_DATABASE.zip (step 00).
 
@@ -14,7 +14,7 @@ Findings
 Outputs
   outputs/tables/T_archive_sessions.csv      one row per recording, sorted by start time
   outputs/tables/T_raw_archive_sessions.csv  one row per raw session folder (game and start time)
-  outputs/tables/T_archive_facts.csv         the numbers quoted in Section III-A"""
+  outputs/tables/T_archive_facts.csv         the numbers quoted in Note S1"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 import os, re, zipfile, tempfile
 import xml.etree.ElementTree as ET
@@ -76,7 +76,7 @@ T = pd.DataFrame(out).sort_values("start")
 T["minutes_since_previous"] = (T.start.diff().dt.total_seconds() / 60).round(1)
 T.to_csv(TABLES / "T_archive_sessions.csv", index=False)
 
-# ---- numbers quoted in Section III-A
+# ---- numbers quoted in Note S1
 F = {"selected_recordings": len(sel), "raw_session_folders": len(RA),
      "raw_flight_sessions": int((RA.game == "Flight").sum()), "raw_race_sessions": int((RA.game == "Race").sum()),
      "recordings_linked": len(T), "extra_fields_constant": int(all(len(v) == 1 for v in extra_values.values()))}

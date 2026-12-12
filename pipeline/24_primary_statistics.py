@@ -5,11 +5,11 @@
                         difference (80% power, two sided 5%), two class groups needed for a true MCC difference of
                         0.10, 0.15 and 0.20; pooled time matched AUC against elapsed time from one set of 1,000 group
                         bootstrap resamples shared by all detectors (95% and Bonferroni 0.05/5 intervals); fold AUC
-                        against the clock with Benjamini-Hochberg over 5 (Table IV)
-  T_asev_paired.csv     A_sev minus the clock, pair and equal weights, 4,000 group bootstrap resamples (Table V)
-  T_asev_by_group.csv   A_sev per detector and group (Table S6)
+                        against the clock with Benjamini-Hochberg over 5 (Table S36)
+  T_asev_paired.csv     A_sev minus the clock, pair and equal weights, 4,000 group bootstrap resamples (Table S24)
+  T_asev_by_group.csv   A_sev per detector and group (Table S25)
   T_time_only.csv       negative control: RF and GB fitted on elapsed time alone, against the clock
-  T_leakage_loro.csv    RF under leave one recording out, unsmoothed and pooled (leakage figure)"""
+  T_leakage_loro.csv    RF under leave one recording out, unsmoothed and pooled (Fig. 3 uses T_rec_leakage.csv of step 75)"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from csp.inference import *       # noqa: F401,F403
 if __name__ == "__main__":

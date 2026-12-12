@@ -1,17 +1,15 @@
-"""Step 30. The six figures of the paper, from outputs/tables (and the primary predictions for the fold values of
-Fig. 3(a)). Every plotted value is read from the analysis outputs.
+"""Step 30. Figures from outputs/tables (and the descriptor-group predictions for the fold values of fig3_primary.png).
+Every plotted value is read from the analysis outputs. Figs. 4 and 5 of the paper come from step 80.
 
-  fig1_protocol.png   Fig. 1  evaluation protocol (counts from T_dataset_facts.csv)
-  fig2_leakage.png    Fig. 2  random-window splitting against group-disjoint evaluation (T_leakage, T_rec_leakage)
-  fig3_primary.png    Fig. 3  primary comparison (T_primary, T_lpgo_atime, P_primary)
-  fig4_severity.png   Fig. 4  severity at controlled operating points (CURVE_s3_vs_alarm, T_asev_paired, T_asev_by_group)
-  fig5_temporal.png   Fig. 5  smoothing window and nested feature analysis (T_smoothing, T_ablation, T_original99)
-  fig6_controls.png   Fig. 6  positive and negative controls (T_lpgo_atime, T_controls)
+  fig1_protocol.png   not in the paper: protocol of the descriptor-group design (T_dataset_facts.csv)
+  fig2_leakage.png    Fig. 3   random-window splitting against group-disjoint evaluation (T_leakage, T_rec_leakage)
+  fig3_primary.png    not in the paper: comparison under the descriptor-group design (T_primary, T_lpgo_atime, P_primary)
+  fig4_severity.png   Fig. S3  severity at controlled operating points (CURVE_s3_vs_alarm, T_asev_paired, T_asev_by_group)
+  fig5_temporal.png   Fig. S2  smoothing window and nested feature analysis (T_smoothing, T_ablation, T_original99)
+  fig6_controls.png   not in the paper: controls under the descriptor-group design (T_lpgo_atime, T_controls)
 
 Usage: python pipeline/30_figures.py [1 2 3 4 5 6]   (default: all)
-Note: Fig. 2 of the submitted manuscript was drawn separately with the same values; this script redraws it from the
-tables in a matching style. Figures 1 and 3 to 6 are byte for byte the ones in the manuscript when run with the
-same matplotlib version."""
+Note: the published figures show the same values; fonts and sizes were adapted to the journal."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 import matplotlib
 matplotlib.use("Agg")

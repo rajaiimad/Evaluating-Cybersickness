@@ -1,5 +1,5 @@
-# Environment of the analyses added in revision (steps 50 to 81; Python 3.13.0, CPU only).
-# The primary model fits (steps 10 to 16) were run with requirements.txt (Python 3.11.15); see README.md, "Two environments".
+# Environment of the analyses added in revision (steps 50 to 84; Python 3.13.0, CPU only).
+# The primary model fits (steps 10 to 16) were run with requirements.txt (Python 3.11.15); see README.md, section 3.
 numpy==2.2.1
 pandas==2.2.3
 scipy==1.15.0

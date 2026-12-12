@@ -1,5 +1,5 @@
 """Inference library for the paired comparisons with the clock and with elapsed time:
-  ATime                closed form group bootstrap of the time matched AUC (Supporting Information Note S1); it equals
+  ATime                closed form group bootstrap of the time matched AUC (Online Resource 1, Note S3); it equals
                        the resampling estimator csp.metrics.time_matched_auc on the same draws
   boot_multiplicities  the shared group bootstrap draws (multiplicity of each group in each resample)
   bh                   Benjamini-Hochberg adjustment

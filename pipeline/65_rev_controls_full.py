@@ -1,7 +1,7 @@
 """Step 65 (revision). Positive controls inside the real detectors: RF and GB on their 76 primary features plus one
 synthetic feature z.
 
-Steps 16 and 55 add z to a learner that sees only [elapsed time, z]. Reviewers asked whether the protocol would detect
+Steps 16 and 55 add z to a learner that sees only [elapsed time, z]. The question here is whether the protocol detects
 an advantage of a real detector, which also carries 75 telemetry and condition features. Here z is appended to the 76
 primary features of the panel, and RF and GB are refitted with the hyperparameters, folds (LOGO and the LPGO pair
 models), smoothing rule (w = 61, tau = 0.5) and statistics of the primary analysis (csp.inference, via step 16).

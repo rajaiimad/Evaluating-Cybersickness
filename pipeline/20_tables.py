@@ -2,15 +2,15 @@
 is fitted). About 10 minutes.
 
 Outputs (outputs/tables/):
-  T_primary.csv                     Table III (fold mean and pooled metrics, false alarms, fold AUC, pooled A_time)
+  T_primary.csv                     Table S35 (fold mean and pooled metrics, false alarms, fold AUC, pooled A_time)
   T_paired_vs_clock.csv             paired fold MCC tests and resampling A_time intervals (used as a check in step 24)
-  T_smoothing.csv, T_smoothing_paired_vs_clock.csv   smoothing window sweep (temporal figure, Table S1)
-  T_severity.csv                    Table V (primary rule, matched alarm rate 0.44, A_sev)
-  CURVE_s3_vs_alarm.csv             severity figure, panel a
-  T_episodes.csv, T_deploy.csv      Tables S5 and S3
-  T_original99.csv                  99 feature rows of Table S2
-  T_loro.csv, T_merged.csv, T_full99_mlp.csv, T_ablation.csv   sensitivity designs, Table S2, temporal figure b
-  T_leakage.csv                     leakage demonstration (random 5 fold against LOGO, unsmoothed, pooled)"""
+  T_smoothing.csv, T_smoothing_paired_vs_clock.csv   smoothing window sweep (Fig. S2a, Table S5)
+  T_severity.csv                    Table S24 (primary rule, matched alarm rate 0.44, A_sev)
+  CURVE_s3_vs_alarm.csv             Fig. S3a
+  T_episodes.csv, T_deploy.csv      Tables S3 and S22
+  T_original99.csv                  99 feature rows of Table S15
+  T_loro.csv, T_merged.csv, T_full99_mlp.csv, T_ablation.csv   sensitivity designs, Tables S15 and S16, Fig. S2b
+  T_leakage.csv                     leakage demonstration, Fig. 3 (random 5 fold against LOGO, unsmoothed, pooled)"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from csp.metrics import *          # noqa: F401,F403
 if __name__ == "__main__":

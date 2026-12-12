@@ -1,7 +1,7 @@
 """Step 14. Leave one recording out (35 folds) for the random forest of the initial analysis on the full 99 features
-(about 5 minutes on 2 CPUs). Gives the pooled MCC of the RF under LORO with the 99 features quoted in Section V-A and
-in the note of Supporting Information Table S2 (descriptor effect: under LORO, 20 of the 35 held out recordings share
-their descriptor combination with training recordings).
+(about 5 minutes on 2 CPUs). Gives the pooled MCC of the RF under LORO with the 99 features (descriptor
+effect: under LORO, 20 of the 35 held out recordings share their descriptor combination with training recordings). The
+paper no longer reports this value; the step is kept because later steps read its output.
 
 Output: outputs/predictions/P_loro99_rf.csv (columns config, model, fold, participant, session, y, sev, proba)."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))

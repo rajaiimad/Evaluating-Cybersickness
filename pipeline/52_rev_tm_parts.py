@@ -56,7 +56,7 @@ if __name__ == "__main__":
 
     AP = ATimeParts(y_, t_, g_); M = boot_multiplicities(AP.ug, 1000, 0)
     Cref = AP.tables(t_); eref, bref = boot_parts(AP, Cref, M)
-    # the full LPGO value must reproduce Table III / IV (step 24 and 25 tables)
+    # the full LPGO value must reproduce Tables S35 and S36 (step 24 and 25 tables)
     LP = pd.read_csv(TABLES / "T_lpgo_atime.csv")
     print(LP.head(8).to_string())
     rows, CT = [], {}

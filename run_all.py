@@ -35,7 +35,10 @@ STEPS = [("pipeline/00_get_data.py", []), ("pipeline/01_dataset_facts.py", []), 
          ("pipeline/74_rec_fit.py", ["loro"]), ("pipeline/74_rec_fit.py", ["restart"]), ("pipeline/74_rec_fit.py", ["lpro"]),
          ("pipeline/74_rec_fit.py", ["tp"]), ("pipeline/75_rec_stats.py", []), ("pipeline/76_rec_perm.py", []),
          ("pipeline/77_rec_event_locked.py", []), ("pipeline/78_rec_controls.py", []), ("pipeline/79_rec_stimulus.py", []),
-         ("pipeline/81_rec_identity.py", []), ("pipeline/80_rec_figures.py", []), ("pipeline/30_figures.py", [])]
+         ("pipeline/81_rec_identity.py", []),
+         # analyses added after the primary analysis: rule chosen on validation recordings, time + scenario references, bounds
+         ("pipeline/82_rec_rule_val.py", []), ("pipeline/83_rec_scenario.py", []), ("pipeline/84_rec_review_stats.py", []),
+         ("pipeline/80_rec_figures.py", []), ("pipeline/30_figures.py", [])]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--from", dest="start", default=None); ap.add_argument("--only", default=None)

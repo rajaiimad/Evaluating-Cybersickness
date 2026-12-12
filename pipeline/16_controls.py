@@ -20,7 +20,7 @@ Usage: python pipeline/16_controls.py [lr|summary|pilot]
            with the environment variables STATE and TRAIT) and summarise
   summary  recompute outputs/tables/T_controls.csv from outputs/tables/CTRL_LR.csv
   pilot    one replicate per cell, for a quick check
-Outputs: outputs/tables/CTRL_LR.csv (one row per replicate), outputs/tables/T_controls.csv (Table VI, Table S7)."""
+Outputs: outputs/tables/CTRL_LR.csv (one row per replicate), outputs/tables/T_controls.csv (Tables S37 and S18)."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 import os, time
 import numpy as np, pandas as pd

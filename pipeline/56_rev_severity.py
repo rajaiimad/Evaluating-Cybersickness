@@ -1,10 +1,10 @@
 """Step 56 (revision). Severity ranking conditioned on elapsed time, from the saved primary predictions.
 
-A_sev (Section III-F, eq. 17) compares severity 3 with severity 1 windows of the same group at any times. Severity 3
+A_sev (Note S5, Eq. (S5)) compares severity 3 with severity 1 windows of the same group at any times. Severity 3
 windows tend to come later, so a score that only tracks time can rank them well. Here only pairs in the same 30 s
 bin of elapsed time and the same group are compared (A_sev,time), the same matching as the time matched AUC, with the
 smoothed score; elapsed time itself is the reference. Also reported: the reported A_sev without group 14 (the six
-recording group that is the reconstruction most likely to combine several people, Section III-A).
+recording group that is the reconstruction most likely to combine several people, Note S1).
 The equal group weight summary uses only groups with at least MIN_PAIRS matched pairs (one group has a single pair),
 and each per group row gives the share of its matched pairs whose two windows come from the same recording.
 

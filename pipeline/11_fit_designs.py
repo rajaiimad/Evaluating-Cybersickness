@@ -5,7 +5,7 @@ session, y, sev, t, proba); a configuration is skipped when its file exists, so 
 
   primary_clock, loro_clock, merged_clock   the clock (LR on elapsed time) under LOGO, LORO and the merged grouping
   primary                                   RF, GB, RF+GB, LR, MLP on the 76 primary features, LOGO (22 folds)
-  full99                                    MLP with group based early stopping on the 99 features (Table S2)
+  full99                                    MLP with group based early stopping on the 99 features (Table S15)
   ablation_time, ablation_tel, ablation_tel_time   nested feature analysis (temporal figure, panel b) and
                                             the time only negative controls RF and GB
   leak_random_primary, leak_random_full99   RF under random window level 5 fold cross validation (leakage demo)

@@ -1,9 +1,9 @@
 """Step 10. The initial analysis: five supervised detectors on the full 99 feature representation under leave one
 participant group out (22 folds), with the detector definitions of the initial analysis. About 10 minutes on 2 CPUs.
 
-Used for the 99 feature sensitivity rows (Supporting Information Table S2, the descriptor effect in Section V-A) and the
+Used for the 99 feature sensitivity rows (Table S15 and Note S7 of Online Resource 1) and the
 leakage demonstration with 99 features. The MLP of this initial panel uses scikit-learn early stopping on a random 10%
-of training windows; Table S2 therefore reports the MLP refitted with group based early stopping (P_full99.csv,
+of training windows; Table S15 therefore reports the MLP refitted with group based early stopping (P_full99.csv,
 step 11) instead, as its note states.
 
 Output: outputs/predictions/P_initial99.csv (columns model, participant, session, y, proba)."""

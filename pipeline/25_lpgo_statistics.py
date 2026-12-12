@@ -4,7 +4,7 @@ and the LOGO predictions of step 11 (no model is fitted).
 For every detector: A_time under LPGO and under pooled LOGO scoring, each minus elapsed time itself, with one set of
 1,000 group bootstrap resamples shared by all detectors (closed form, csp.inference.ATime), 95% intervals and
 Bonferroni intervals at level 1 - 0.05/5. Negative controls: the clock and RF and GB fitted on elapsed time alone.
-Output: outputs/tables/T_lpgo_atime.csv (Tables III and IV, time matched columns; controls figure, panel a)."""
+Output: outputs/tables/T_lpgo_atime.csv (Tables S17, S35 and S36)."""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 import glob
 from csp.inference import *       # noqa: F401,F403

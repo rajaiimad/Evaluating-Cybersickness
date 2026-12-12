@@ -1,12 +1,13 @@
 """Step 26. One table of every secondary hypothesis test, with a Benjamini-Hochberg false discovery rate adjustment
-across the whole set (Supporting Information Table S1). Every test was already run by an earlier step or is recomputed
+across the whole set (Table S5 of Online Resource 1). Every test was already run by an earlier step or is recomputed
 from saved predictions; nothing is fitted.
 
 Families: fold AUC against the clock; fold MCC against the clock at the five non primary smoothing windows, with the
 window chosen on validation groups, at seeds 1 and 2 (RF, RF+GB, MLP; GB is identical across seeds), with the 99
 feature representation, under LORO and under the merged grouping; episode recall against the circularly shifted alarm
 reference (one sided; the clock is included as a sixth row); within group severity ranking A_sev minus the clock
-(group bootstrap, two sided, approximate with six groups). 73 tests in total.
+(group bootstrap, two sided, approximate with six groups). 73 tests in total; Table S5
+leaves out the five tests under LORO and shows 68.
 Output: outputs/tables/T_secondary_tests.csv"""
 import sys, pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from csp.inference import *       # noqa: F401,F403
@@ -69,8 +70,8 @@ if __name__ == "__main__":
     T.to_csv(TABLES / "T_secondary_tests.csv", index=False)
     print(len(T), "tests;", int((T.p < 0.05).sum()), "unadjusted p < 0.05;", int((T.p_bh_all < 0.05).sum()), "after BH")
     # revision 2: the leave-one-recording-out family of this table came from an earlier LORO run (scikit-learn 1.8);
-    # the person-level comparison is now the primary analysis (step 75, main Tables III and IV), so the printed table
-    # (Supporting Information Table S5) drops that family and adjusts the remaining tests among themselves
+    # the person-level comparison is now the primary analysis (step 75, main Tables 3 and 4), so the printed table
+    # (Table S5 of Online Resource 1) drops that family and adjusts the remaining tests among themselves
     V = T[T.family != "Leave one recording out"].reset_index(drop=True); V["p_bh_all"] = bh(V.p.values)
     V.to_csv(TABLES / "T_secondary_tests_v25.csv", index=False)
     print(len(V), "tests without the LORO family;", int((V.p < 0.05).sum()), "unadjusted p < 0.05;", int((V.p_bh_all < 0.05).sum()), "after BH")

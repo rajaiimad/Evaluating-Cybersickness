@@ -1,5 +1,5 @@
 """Step 81 (revision 2). Summary of the evidence that each recording is a different participant, as one table of
-named values for the manuscript (Section III-A, Supporting Information Note S1).
+named values for the manuscript (Sect. 3.1; Note S1 and Table S27 of Online Resource 1).
 
 Data side (computed here): recordings, gender and game counts, age bands, overlap in time among the 35 recordings
 (start and end from audit/unit/unit_check_recordings.csv, built from the folder timestamps of the raw archive by
