@@ -38,6 +38,7 @@ STEPS = [("pipeline/00_get_data.py", []), ("pipeline/01_dataset_facts.py", []), 
          ("pipeline/81_rec_identity.py", []),
          # analyses added after the primary analysis: rule chosen on validation recordings, time + scenario references, bounds
          ("pipeline/82_rec_rule_val.py", []), ("pipeline/83_rec_scenario.py", []), ("pipeline/84_rec_review_stats.py", []),
+         ("pipeline/85_rec_noalarm.py", []),
          ("pipeline/80_rec_figures.py", []), ("pipeline/30_figures.py", [])]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

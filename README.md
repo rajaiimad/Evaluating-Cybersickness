@@ -138,6 +138,7 @@ numbers with an S are in Online Resource 1 (the supplementary file).
 | Sect. 4.2 | Stimulus reference (elapsed time and player position) | 74 (`tp`), 79 | `T_rec_stimulus.csv` |
 | Sect. 4.2 | Time + scenario references (game and condition, without and with position) | 83, 84 | `T_rec_scenario.csv` |
 | Sect. 4.3 | Onset of the first report | 69 (`UNIT=rec`), 77 | `T_rec_hazard.csv`, `T_rec_event_locked.csv` |
+| Primary comparison; note of Table S41 | Recordings without any alarm (MCC = 0 by convention); detector minus clock where both raised alarms | 85 | `T_rec_noalarm.csv` |
 
 The tables of Online Resource 1 come from the same steps. The docstring of each step names the tables it
 writes.
